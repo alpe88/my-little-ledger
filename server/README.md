@@ -98,3 +98,5 @@ Simply copy the `budget.db` file to back up all your data.
 ```bash
 cp budget.db budget-backup-$(date +%Y%m%d).db
 ```
+
+

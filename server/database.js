@@ -67,6 +67,16 @@ db.exec(`
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
   
+  -- Transaction splits (split one transaction across multiple categories)
+  CREATE TABLE IF NOT EXISTS transaction_splits (
+    id TEXT PRIMARY KEY,
+    transaction_id TEXT NOT NULL REFERENCES transactions(id) ON DELETE CASCADE,
+    category_id TEXT NOT NULL REFERENCES categories(id),
+    amount REAL NOT NULL,
+    notes TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+  
   -- Indexes for performance
   CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(date);
   CREATE INDEX IF NOT EXISTS idx_transactions_category ON transactions(category_id);
@@ -74,6 +84,8 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_transactions_type ON transactions(type);
   CREATE INDEX IF NOT EXISTS idx_budgets_month ON budgets(month);
   CREATE INDEX IF NOT EXISTS idx_categories_parent_id ON categories(parent_id);
+  CREATE INDEX IF NOT EXISTS idx_transaction_splits_transaction ON transaction_splits(transaction_id);
+  CREATE INDEX IF NOT EXISTS idx_transaction_splits_category ON transaction_splits(category_id);
 `);
 
 // Insert default categories if empty (Budget + Tags model)

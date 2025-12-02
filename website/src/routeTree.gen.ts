@@ -10,16 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrendsRouteImport } from './routes/trends'
+import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as CreditHealthRouteImport } from './routes/credit-health'
 import { Route as BudgetRouteImport } from './routes/budget'
+import { Route as AccountsRouteImport } from './routes/accounts'
 import { Route as IndexRouteImport } from './routes/index'
 
 const TrendsRoute = TrendsRouteImport.update({
   id: '/trends',
   path: '/trends',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransfersRoute = TransfersRouteImport.update({
+  id: '/transfers',
+  path: '/transfers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransactionsRoute = TransactionsRouteImport.update({
@@ -47,6 +54,11 @@ const BudgetRoute = BudgetRouteImport.update({
   path: '/budget',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountsRoute = AccountsRouteImport.update({
+  id: '/accounts',
+  path: '/accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -55,69 +67,83 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accounts': typeof AccountsRoute
   '/budget': typeof BudgetRoute
   '/credit-health': typeof CreditHealthRoute
   '/import': typeof ImportRoute
   '/rules': typeof RulesRoute
   '/transactions': typeof TransactionsRoute
+  '/transfers': typeof TransfersRoute
   '/trends': typeof TrendsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accounts': typeof AccountsRoute
   '/budget': typeof BudgetRoute
   '/credit-health': typeof CreditHealthRoute
   '/import': typeof ImportRoute
   '/rules': typeof RulesRoute
   '/transactions': typeof TransactionsRoute
+  '/transfers': typeof TransfersRoute
   '/trends': typeof TrendsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/accounts': typeof AccountsRoute
   '/budget': typeof BudgetRoute
   '/credit-health': typeof CreditHealthRoute
   '/import': typeof ImportRoute
   '/rules': typeof RulesRoute
   '/transactions': typeof TransactionsRoute
+  '/transfers': typeof TransfersRoute
   '/trends': typeof TrendsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/accounts'
     | '/budget'
     | '/credit-health'
     | '/import'
     | '/rules'
     | '/transactions'
+    | '/transfers'
     | '/trends'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/accounts'
     | '/budget'
     | '/credit-health'
     | '/import'
     | '/rules'
     | '/transactions'
+    | '/transfers'
     | '/trends'
   id:
     | '__root__'
     | '/'
+    | '/accounts'
     | '/budget'
     | '/credit-health'
     | '/import'
     | '/rules'
     | '/transactions'
+    | '/transfers'
     | '/trends'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountsRoute: typeof AccountsRoute
   BudgetRoute: typeof BudgetRoute
   CreditHealthRoute: typeof CreditHealthRoute
   ImportRoute: typeof ImportRoute
   RulesRoute: typeof RulesRoute
   TransactionsRoute: typeof TransactionsRoute
+  TransfersRoute: typeof TransfersRoute
   TrendsRoute: typeof TrendsRoute
 }
 
@@ -128,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/trends'
       fullPath: '/trends'
       preLoaderRoute: typeof TrendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transfers': {
+      id: '/transfers'
+      path: '/transfers'
+      fullPath: '/transfers'
+      preLoaderRoute: typeof TransfersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transactions': {
@@ -165,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BudgetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accounts': {
+      id: '/accounts'
+      path: '/accounts'
+      fullPath: '/accounts'
+      preLoaderRoute: typeof AccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -177,11 +217,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountsRoute: AccountsRoute,
   BudgetRoute: BudgetRoute,
   CreditHealthRoute: CreditHealthRoute,
   ImportRoute: ImportRoute,
   RulesRoute: RulesRoute,
   TransactionsRoute: TransactionsRoute,
+  TransfersRoute: TransfersRoute,
   TrendsRoute: TrendsRoute,
 }
 export const routeTree = rootRouteImport

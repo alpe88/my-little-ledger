@@ -186,3 +186,5 @@ Update `SETUP_GUIDE.md` and `README.md` to document:
 - `?flat=true` query parameter
 - Hierarchical response format
 - Subcategory creation examples
+
+

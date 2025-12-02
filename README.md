@@ -4,16 +4,29 @@ A personal budgeting application with SQLite backend and React frontend.
 
 ## ✨ Features
 
+### 💼 Multi-Account System (NEW!)
+
+- Track balances across multiple accounts
+- Support for assets (checking, savings) and liabilities (credit cards)
+- **Net worth calculation** (Assets - Liabilities)
+- Starting balance configuration per account
+- Transfer linking to avoid double-counting payments
+
 ### 📊 Budget Management
 
 - Set monthly spending limits by category
 - Track allocated vs actual spending
 - Create custom categories with colors
+- Hierarchical categories with subcategories
+- Budget wizard for quick setup
+- **Transaction tagging** for flexible organization
 
 ### 📥 CSV Import
 
 - Auto-detect bank formats (Chase, Amex)
+- **Custom column mapping** for any bank format
 - Bulk import transactions
+- CSV preview before import
 - Preserve original data for audit
 
 ### 💳 Transaction Tracking
@@ -21,6 +34,9 @@ A personal budgeting application with SQLite backend and React frontend.
 - Categorize expenses
 - Track debits (money in) vs credits (money out)
 - Multiple source accounts (checking, credit cards, etc.)
+- **Transfer category** for credit card payments
+- Auto-categorization rules
+- Transaction tags
 
 ### 📈 Analytics & Trends
 
@@ -28,6 +44,7 @@ A personal budgeting application with SQLite backend and React frontend.
 - Monthly income vs expenses
 - Savings rate calculation
 - Budget vs actual comparisons
+- **Account balances** over time
 
 ### 🎨 Modern UI
 
@@ -147,6 +164,7 @@ Full API documentation in [server/README.md](./server/README.md).
 
 - **[SETUP_GUIDE.md](./SETUP_GUIDE.md)** - Installation and running
 - **[ARCHITECTURE.md](./ARCHITECTURE.md)** - System design and data flow
+- **[TRANSFER_SYSTEM.md](./TRANSFER_SYSTEM.md)** - Multi-account & transfer linking guide (NEW!)
 - **[website/README.md](./website/README.md)** - Frontend details
 - **[server/README.md](./server/README.md)** - Backend API docs
 - **[website/QUICK_START.md](./website/QUICK_START.md)** - Usage guide

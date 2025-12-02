@@ -308,3 +308,5 @@ Categories
 The subcategories feature is **fully functional** and ready for use. Start by adding some subcategories to your existing parent categories and see the hierarchical structure in action!
 
 **Happy budgeting! 💰**
+
+

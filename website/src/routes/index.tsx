@@ -14,6 +14,9 @@ import CategoryIcon from "@mui/icons-material/Category";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import { useAnalytics } from "../hooks/use-analytics";
 import { useTransactions } from "../hooks/use-transactions";
+import { useState, useEffect } from "react";
+import { sourceService } from "../services/sources";
+import type { NetWorth } from "../types/source";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -23,6 +26,13 @@ function Dashboard() {
   const navigate = useNavigate();
   const { cashFlow, categorySpending, loading: analyticsLoading } = useAnalytics();
   const { transactions, loading: txnLoading } = useTransactions();
+  const [netWorth, setNetWorth] = useState<NetWorth | null>(null);
+
+  useEffect(() => {
+    sourceService.getNetWorth()
+      .then(setNetWorth)
+      .catch(console.error);
+  }, []);
 
   const loading = analyticsLoading || txnLoading;
 
@@ -85,12 +95,22 @@ function Dashboard() {
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" },
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(5, 1fr)" },
               gap: 2,
               mt: 3,
               mb: 4,
             }}
           >
+            <Card variant="outlined">
+              <CardContent>
+                <Typography variant="caption" color="text.secondary">
+                  Net Worth
+                </Typography>
+                <Typography variant="h5" color="primary.main" fontWeight="bold">
+                  ${netWorth?.net_worth.toFixed(2) || "0.00"}
+                </Typography>
+              </CardContent>
+            </Card>
             <Card variant="outlined">
               <CardContent>
                 <Typography variant="caption" color="text.secondary">

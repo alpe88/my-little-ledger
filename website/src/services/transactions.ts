@@ -98,4 +98,31 @@ export const transactionService = {
   deleteMapping: async (sourceId: string): Promise<void> => {
     await api.delete(`/sources/${sourceId}/mapping`);
   },
+
+  // Link two transactions as a transfer
+  linkTransfer: async (
+    transactionId: string,
+    linkedTransactionId: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return api.post(`/transactions/${transactionId}/link-transfer`, {
+      linkedTransactionId,
+    });
+  },
+
+  // Unlink a transfer
+  unlinkTransfer: async (
+    transactionId: string
+  ): Promise<{ success: boolean; message: string }> => {
+    return api.delete(`/transactions/${transactionId}/unlink-transfer`);
+  },
+
+  // Get suggested transfer matches for a transaction
+  getSuggestedMatches: async (transactionId: string): Promise<any[]> => {
+    return api.get(`/transactions/${transactionId}/suggest-matches`);
+  },
+
+  // Get all unlinked transfer candidates
+  getTransferCandidates: async (): Promise<any[]> => {
+    return api.get("/transfers/candidates");
+  },
 };

@@ -1,5 +1,5 @@
 import { api } from "./api";
-import type { Source } from "../types/source";
+import type { Source, SourceBalance, NetWorth } from "../types/source";
 
 export const sourceService = {
   getAll: async (): Promise<Source[]> => {
@@ -18,5 +18,15 @@ export const sourceService = {
 
   delete: async (id: string): Promise<void> => {
     await api.delete(`/sources/${id}`);
+  },
+
+  // Get all sources with calculated balances
+  getBalances: async (): Promise<SourceBalance[]> => {
+    return api.get<SourceBalance[]>("/sources/balances");
+  },
+
+  // Get net worth summary
+  getNetWorth: async (): Promise<NetWorth> => {
+    return api.get<NetWorth>("/net-worth");
   },
 };

@@ -87,3 +87,5 @@ echo "1. Start the frontend: cd website && npm run dev"
 echo "2. Navigate to http://localhost:5173/budget"
 echo "3. Check if subcategories appear under their parents"
 
+
+

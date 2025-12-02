@@ -189,3 +189,5 @@ Category: Transfer
 3. **Payment Reminders**: Alert before due dates
 4. **Credit Utilization**: Track % of credit limit used
 5. **Multi-Month View**: See payment patterns over time
+
+

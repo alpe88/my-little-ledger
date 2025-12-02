@@ -21,3 +21,5 @@ export interface CreditHealthSummary {
   payment_rate: string;
   carrying_balance: boolean;
 }
+
+

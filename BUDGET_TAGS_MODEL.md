@@ -183,3 +183,5 @@ To test the new system:
 ✅ **Clearer**: "Am I over budget?" is one number to check  
 ✅ **Better analytics**: "What did I spend it on?" with tag drill-down  
 ✅ **Realistic**: Matches how people actually budget (top-down with optional detail)
+
+

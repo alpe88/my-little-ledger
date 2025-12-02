@@ -4,6 +4,7 @@ export interface BudgetCategory {
   allocated_amount: number;
   color?: string;
   parent_id?: string | null;
+  is_transfer?: boolean; // True for transfer categories like "Credit Card Payment"
   subcategories?: BudgetCategory[];
   level?: number; // 0 = parent, 1+ = child depth
 }
@@ -16,6 +17,7 @@ export interface Transaction {
   category_id?: string | null;
   source: string;
   type: "debit" | "credit"; // debit = money in, credit = money out
+  transfer_linked_transaction_id?: string | null; // ID of linked transfer transaction
   imported?: boolean;
   created_at?: string;
 }

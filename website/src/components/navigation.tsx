@@ -6,9 +6,11 @@ import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 export default function Navigation() {
   const navItems = [
     { label: "Dashboard", path: "/" },
+    { label: "Accounts", path: "/accounts" },
     { label: "Budget", path: "/budget" },
     { label: "Import", path: "/import" },
     { label: "Transactions", path: "/transactions" },
+    { label: "Transfers", path: "/transfers" },
     { label: "Trends", path: "/trends" },
     { label: "Rules", path: "/rules" },
   ];

@@ -160,6 +160,235 @@ app.delete("/api/transactions", (req, res) => {
   }
 });
 
+// Link two transactions as a transfer (e.g., credit card payment)
+app.post("/api/transactions/:id/link-transfer", (req, res) => {
+  try {
+    const { linkedTransactionId } = req.body;
+
+    if (!linkedTransactionId) {
+      return res.status(400).json({ error: "linkedTransactionId is required" });
+    }
+
+    const transaction = db
+      .prepare("SELECT * FROM transactions WHERE id = ?")
+      .get(req.params.id);
+
+    if (!transaction) {
+      return res.status(404).json({ error: "Transaction not found" });
+    }
+
+    const linkedTransaction = db
+      .prepare("SELECT * FROM transactions WHERE id = ?")
+      .get(linkedTransactionId);
+
+    if (!linkedTransaction) {
+      return res.status(404).json({ error: "Linked transaction not found" });
+    }
+
+    // Link both transactions to each other
+    db.prepare(
+      `
+      UPDATE transactions 
+      SET transfer_linked_transaction_id = ?
+      WHERE id = ?
+    `
+    ).run(linkedTransactionId, req.params.id);
+
+    db.prepare(
+      `
+      UPDATE transactions 
+      SET transfer_linked_transaction_id = ?
+      WHERE id = ?
+    `
+    ).run(req.params.id, linkedTransactionId);
+
+    res.json({ success: true, message: "Transactions linked as transfer" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Unlink a transfer
+app.delete("/api/transactions/:id/unlink-transfer", (req, res) => {
+  try {
+    const transaction = db
+      .prepare("SELECT * FROM transactions WHERE id = ?")
+      .get(req.params.id);
+
+    if (!transaction) {
+      return res.status(404).json({ error: "Transaction not found" });
+    }
+
+    if (transaction.transfer_linked_transaction_id) {
+      // Unlink the other transaction too
+      db.prepare(
+        `
+        UPDATE transactions 
+        SET transfer_linked_transaction_id = NULL
+        WHERE id = ?
+      `
+      ).run(transaction.transfer_linked_transaction_id);
+    }
+
+    // Unlink this transaction
+    db.prepare(
+      `
+      UPDATE transactions 
+      SET transfer_linked_transaction_id = NULL
+      WHERE id = ?
+    `
+    ).run(req.params.id);
+
+    res.json({ success: true, message: "Transfer link removed" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Find potential transfer matches for a transaction
+app.get("/api/transactions/:id/suggest-matches", (req, res) => {
+  try {
+    const transaction = db
+      .prepare("SELECT * FROM transactions WHERE id = ?")
+      .get(req.params.id);
+
+    if (!transaction) {
+      return res.status(404).json({ error: "Transaction not found" });
+    }
+
+    // Already linked - no suggestions needed
+    if (transaction.transfer_linked_transaction_id) {
+      return res.json([]);
+    }
+
+    // Look for transactions with:
+    // 1. Opposite amount (or very close)
+    // 2. Similar date (within 7 days)
+    // 3. Different source account
+    // 4. Not already linked
+    const targetAmount = Math.abs(transaction.amount);
+    const minAmount = targetAmount * 0.95; // Allow 5% variance
+    const maxAmount = targetAmount * 1.05;
+
+    // Calculate date range (±7 days)
+    const txnDate = new Date(transaction.date);
+    const minDate = new Date(txnDate);
+    minDate.setDate(minDate.getDate() - 7);
+    const maxDate = new Date(txnDate);
+    maxDate.setDate(maxDate.getDate() + 7);
+
+    const matches = db
+      .prepare(
+        `
+      SELECT t.*, s.name as source_name, s.type as source_type
+      FROM transactions t
+      JOIN sources s ON t.source = s.id
+      WHERE t.id != ?
+        AND t.source != ?
+        AND t.transfer_linked_transaction_id IS NULL
+        AND ABS(ABS(t.amount) - ?) BETWEEN ? AND ?
+        AND t.date BETWEEN ? AND ?
+      ORDER BY 
+        ABS(ABS(t.amount) - ?) ASC,
+        ABS(JULIANDAY(t.date) - JULIANDAY(?)) ASC
+      LIMIT 10
+    `
+      )
+      .all(
+        req.params.id,
+        transaction.source,
+        targetAmount,
+        minAmount,
+        maxAmount,
+        minDate.toISOString().split("T")[0],
+        maxDate.toISOString().split("T")[0],
+        targetAmount,
+        transaction.date
+      );
+
+    // Calculate match confidence score for each
+    const scoredMatches = matches.map((match) => {
+      let score = 100;
+
+      // Amount difference penalty
+      const amountDiff = Math.abs(Math.abs(match.amount) - targetAmount);
+      const amountDiffPercent = (amountDiff / targetAmount) * 100;
+      score -= amountDiffPercent * 2; // -2 points per 1% difference
+
+      // Date difference penalty
+      const dateDiff =
+        Math.abs(new Date(match.date).getTime() - txnDate.getTime()) /
+        (1000 * 60 * 60 * 24); // Days
+      score -= dateDiff * 5; // -5 points per day difference
+
+      // Bonus for opposite transaction type
+      if (transaction.type !== match.type) {
+        score += 10;
+      }
+
+      // Bonus for Credit Card Payment category
+      const creditCardPaymentCategory = db
+        .prepare("SELECT id FROM categories WHERE name = ? AND is_transfer = 1")
+        .get("Credit Card Payment");
+
+      if (creditCardPaymentCategory) {
+        if (
+          match.category_id === creditCardPaymentCategory.id ||
+          transaction.category_id === creditCardPaymentCategory.id
+        ) {
+          score += 15;
+        }
+      }
+
+      return {
+        ...match,
+        match_score: Math.max(0, Math.min(100, Math.round(score))),
+        amount_difference: amountDiff,
+        date_difference_days: Math.round(dateDiff),
+      };
+    });
+
+    // Sort by score descending
+    scoredMatches.sort((a, b) => b.match_score - a.match_score);
+
+    res.json(scoredMatches);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get all unlinked transfer candidates (for bulk linking UI)
+app.get("/api/transfers/candidates", (req, res) => {
+  try {
+    // Get the Credit Card Payment category
+    const transferCategory = db
+      .prepare("SELECT id FROM categories WHERE name = ? AND is_transfer = 1")
+      .get("Credit Card Payment");
+
+    if (!transferCategory) {
+      return res.json([]);
+    }
+
+    // Find all transactions in the transfer category that aren't linked
+    const candidates = db
+      .prepare(
+        `
+      SELECT t.*, s.name as source_name, s.type as source_type
+      FROM transactions t
+      JOIN sources s ON t.source = s.id
+      WHERE t.category_id = ?
+        AND t.transfer_linked_transaction_id IS NULL
+      ORDER BY t.date DESC
+    `
+      )
+      .all(transferCategory.id);
+
+    res.json(candidates);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Preview CSV (parse headers and first few rows)
 app.post("/api/transactions/preview", (req, res) => {
   try {
@@ -293,6 +522,161 @@ app.post("/api/transactions/import", (req, res) => {
       count: parsed.length,
       message: `Imported ${parsed.length} transactions`,
     });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ============================================================================
+// TRANSACTION SPLITS
+// ============================================================================
+
+// Get splits for a transaction
+app.get("/api/transactions/:transactionId/splits", (req, res) => {
+  try {
+    const splits = db
+      .prepare(
+        `
+      SELECT 
+        s.*,
+        c.name as category_name,
+        c.color as category_color
+      FROM transaction_splits s
+      LEFT JOIN categories c ON s.category_id = c.id
+      WHERE s.transaction_id = ?
+      ORDER BY s.created_at
+    `
+      )
+      .all(req.params.transactionId);
+
+    res.json(splits);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Create or update splits for a transaction
+// Body: { splits: [{ category_id, amount, notes? }, ...] }
+app.post("/api/transactions/:transactionId/splits", (req, res) => {
+  try {
+    const { transactionId } = req.params;
+    const { splits } = req.body;
+
+    if (!splits || !Array.isArray(splits)) {
+      return res.status(400).json({ error: "splits array is required" });
+    }
+
+    // Verify transaction exists
+    const transaction = db
+      .prepare("SELECT * FROM transactions WHERE id = ?")
+      .get(transactionId);
+
+    if (!transaction) {
+      return res.status(404).json({ error: "Transaction not found" });
+    }
+
+    // Validate: sum of splits should equal transaction amount
+    const totalSplit = splits.reduce((sum, s) => sum + (s.amount || 0), 0);
+    const tolerance = 0.01; // Allow 1 cent rounding error
+
+    if (Math.abs(totalSplit - transaction.amount) > tolerance) {
+      return res.status(400).json({
+        error: `Split amounts (${totalSplit.toFixed(
+          2
+        )}) must equal transaction amount (${transaction.amount.toFixed(2)})`,
+        total_split: totalSplit,
+        transaction_amount: transaction.amount,
+        difference: totalSplit - transaction.amount,
+      });
+    }
+
+    // Use a transaction to ensure atomicity
+    const createSplits = db.transaction(() => {
+      // Delete existing splits
+      db.prepare("DELETE FROM transaction_splits WHERE transaction_id = ?").run(
+        transactionId
+      );
+
+      // Insert new splits
+      const insertStmt = db.prepare(`
+        INSERT INTO transaction_splits (id, transaction_id, category_id, amount, notes)
+        VALUES (?, ?, ?, ?, ?)
+      `);
+
+      for (const split of splits) {
+        if (!split.category_id || split.amount === undefined) {
+          throw new Error("Each split must have category_id and amount");
+        }
+
+        const id = uuidv4();
+        insertStmt.run(
+          id,
+          transactionId,
+          split.category_id,
+          split.amount,
+          split.notes || null
+        );
+      }
+
+      // Clear the transaction's category_id since it's now split
+      db.prepare("UPDATE transactions SET category_id = NULL WHERE id = ?").run(
+        transactionId
+      );
+    });
+
+    createSplits();
+
+    // Return the new splits
+    const newSplits = db
+      .prepare(
+        `
+      SELECT 
+        s.*,
+        c.name as category_name,
+        c.color as category_color
+      FROM transaction_splits s
+      LEFT JOIN categories c ON s.category_id = c.id
+      WHERE s.transaction_id = ?
+      ORDER BY s.created_at
+    `
+      )
+      .all(transactionId);
+
+    res.json(newSplits);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Delete all splits for a transaction (make it a regular single-category transaction)
+app.delete("/api/transactions/:transactionId/splits", (req, res) => {
+  try {
+    const result = db
+      .prepare("DELETE FROM transaction_splits WHERE transaction_id = ?")
+      .run(req.params.transactionId);
+
+    res.json({
+      success: true,
+      deleted: result.changes,
+      message: "Splits deleted. Transaction is now a regular transaction.",
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Delete a specific split
+app.delete("/api/splits/:splitId", (req, res) => {
+  try {
+    const result = db
+      .prepare("DELETE FROM transaction_splits WHERE id = ?")
+      .run(req.params.splitId);
+
+    if (result.changes === 0) {
+      return res.status(404).json({ error: "Split not found" });
+    }
+
+    res.json({ success: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -460,7 +844,7 @@ app.delete("/api/categories/:id", (req, res) => {
 // ANALYTICS
 // ============================================================================
 
-// Get spending by category (Budget + Tags model)
+// Get spending by category (Budget + Tags model + Split Transactions)
 app.get("/api/analytics/by-category", (req, res) => {
   try {
     const { month } = req.query;
@@ -470,8 +854,9 @@ app.get("/api/analytics/by-category", (req, res) => {
       dateFilter = `AND t.date LIKE '${month}%'`;
     }
 
-    // Budget + Tags model: For parent categories, include spending from both
-    // the parent and all child tags
+    // Budget + Tags model: For parent categories, include spending from:
+    // 1. Transactions directly categorized to the parent or its children
+    // 2. Split transactions allocated to the parent or its children
     const stats = db
       .prepare(
         `
@@ -481,11 +866,48 @@ app.get("/api/analytics/by-category", (req, res) => {
         parent.allocated_amount as allocated,
         parent.color,
         parent.exclude_from_budget,
-        COALESCE(SUM(ABS(CASE WHEN t.type = 'credit' THEN t.amount ELSE 0 END)), 0) as spent,
-        (parent.allocated_amount - COALESCE(SUM(ABS(CASE WHEN t.type = 'credit' THEN t.amount ELSE 0 END)), 0)) as remaining,
+        COALESCE(
+          SUM(ABS(CASE WHEN t.type = 'credit' THEN t.amount ELSE 0 END)), 0
+        ) + COALESCE(
+          (SELECT SUM(ABS(s.amount))
+           FROM transaction_splits s
+           INNER JOIN transactions st ON s.transaction_id = st.id
+           INNER JOIN categories sc ON s.category_id = sc.id
+           WHERE (sc.id = parent.id OR sc.parent_id = parent.id)
+             AND s.amount < 0
+             ${dateFilter ? dateFilter.replace("t.date", "st.date") : ""}
+          ), 0
+        ) as spent,
+        (parent.allocated_amount - (
+          COALESCE(SUM(ABS(CASE WHEN t.type = 'credit' THEN t.amount ELSE 0 END)), 0) + 
+          COALESCE(
+            (SELECT SUM(ABS(s.amount))
+             FROM transaction_splits s
+             INNER JOIN transactions st ON s.transaction_id = st.id
+             INNER JOIN categories sc ON s.category_id = sc.id
+             WHERE (sc.id = parent.id OR sc.parent_id = parent.id)
+               AND s.amount < 0
+               ${dateFilter ? dateFilter.replace("t.date", "st.date") : ""}
+            ), 0
+          )
+        )) as remaining,
         CASE 
           WHEN parent.allocated_amount > 0 
-          THEN (COALESCE(SUM(ABS(CASE WHEN t.type = 'credit' THEN t.amount ELSE 0 END)), 0) / parent.allocated_amount * 100)
+          THEN ((COALESCE(SUM(ABS(CASE WHEN t.type = 'credit' THEN t.amount ELSE 0 END)), 0) + 
+                 COALESCE(
+                   (SELECT SUM(ABS(s.amount))
+                    FROM transaction_splits s
+                    INNER JOIN transactions st ON s.transaction_id = st.id
+                    INNER JOIN categories sc ON s.category_id = sc.id
+                    WHERE (sc.id = parent.id OR sc.parent_id = parent.id)
+                      AND s.amount < 0
+                      ${
+                        dateFilter
+                          ? dateFilter.replace("t.date", "st.date")
+                          : ""
+                      }
+                   ), 0
+                 )) / parent.allocated_amount * 100)
           ELSE 0
         END as percentage_used
       FROM categories parent
@@ -731,18 +1153,236 @@ app.get("/api/sources", (req, res) => {
   }
 });
 
+// Update source (including balance info)
+app.put("/api/sources/:id", (req, res) => {
+  try {
+    const {
+      name,
+      type,
+      starting_balance,
+      starting_balance_date,
+      account_type,
+      include_in_net_worth,
+    } = req.body;
+
+    const updates = [];
+    const values = [];
+
+    if (name !== undefined) {
+      updates.push("name = ?");
+      values.push(name);
+    }
+    if (type !== undefined) {
+      updates.push("type = ?");
+      values.push(type);
+    }
+    if (starting_balance !== undefined) {
+      updates.push("starting_balance = ?");
+      values.push(starting_balance);
+    }
+    if (starting_balance_date !== undefined) {
+      updates.push("starting_balance_date = ?");
+      values.push(starting_balance_date);
+    }
+    if (account_type !== undefined) {
+      updates.push("account_type = ?");
+      values.push(account_type);
+    }
+    if (include_in_net_worth !== undefined) {
+      updates.push("include_in_net_worth = ?");
+      values.push(include_in_net_worth ? 1 : 0);
+    }
+
+    if (updates.length === 0) {
+      return res.status(400).json({ error: "No fields to update" });
+    }
+
+    values.push(req.params.id);
+
+    const stmt = db.prepare(`
+      UPDATE sources 
+      SET ${updates.join(", ")}
+      WHERE id = ?
+    `);
+
+    const result = stmt.run(...values);
+
+    if (result.changes === 0) {
+      return res.status(404).json({ error: "Source not found" });
+    }
+
+    const source = db
+      .prepare("SELECT * FROM sources WHERE id = ?")
+      .get(req.params.id);
+    res.json(source);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get account balances with calculated current balance
+app.get("/api/sources/balances", (req, res) => {
+  try {
+    const sources = db.prepare("SELECT * FROM sources").all();
+
+    const balances = sources.map((source) => {
+      // Calculate transaction total since starting date
+      // EXCLUDE transactions that are transfer-linked to avoid double-counting
+      let transactionTotal = 0;
+
+      if (source.starting_balance_date) {
+        const txnSum = db
+          .prepare(
+            `
+          SELECT COALESCE(SUM(amount), 0) as total
+          FROM transactions
+          WHERE source = ? AND date >= ?
+            AND transfer_linked_transaction_id IS NULL
+        `
+          )
+          .get(source.id, source.starting_balance_date);
+
+        transactionTotal = txnSum.total;
+      } else {
+        // No starting date, sum all transactions
+        const txnSum = db
+          .prepare(
+            `
+          SELECT COALESCE(SUM(amount), 0) as total
+          FROM transactions
+          WHERE source = ?
+            AND transfer_linked_transaction_id IS NULL
+        `
+          )
+          .get(source.id);
+
+        transactionTotal = txnSum.total;
+      }
+
+      // Current balance = starting balance + transaction changes
+      const currentBalance = (source.starting_balance || 0) + transactionTotal;
+
+      return {
+        ...source,
+        current_balance: currentBalance,
+        transaction_total: transactionTotal,
+      };
+    });
+
+    res.json(balances);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get net worth summary
+app.get("/api/net-worth", (req, res) => {
+  try {
+    const sources = db
+      .prepare(
+        `
+      SELECT * FROM sources 
+      WHERE include_in_net_worth = 1
+    `
+      )
+      .all();
+
+    let totalAssets = 0;
+    let totalLiabilities = 0;
+
+    sources.forEach((source) => {
+      // Calculate current balance
+      // EXCLUDE transactions that are transfer-linked to avoid double-counting
+      let transactionTotal = 0;
+
+      if (source.starting_balance_date) {
+        const txnSum = db
+          .prepare(
+            `
+          SELECT COALESCE(SUM(amount), 0) as total
+          FROM transactions
+          WHERE source = ? AND date >= ?
+            AND transfer_linked_transaction_id IS NULL
+        `
+          )
+          .get(source.id, source.starting_balance_date);
+
+        transactionTotal = txnSum.total;
+      } else {
+        const txnSum = db
+          .prepare(
+            `
+          SELECT COALESCE(SUM(amount), 0) as total
+          FROM transactions
+          WHERE source = ?
+            AND transfer_linked_transaction_id IS NULL
+        `
+          )
+          .get(source.id);
+
+        transactionTotal = txnSum.total;
+      }
+
+      const currentBalance = (source.starting_balance || 0) + transactionTotal;
+
+      if (source.account_type === "asset") {
+        totalAssets += currentBalance;
+      } else if (source.account_type === "liability") {
+        // Liabilities are typically negative in balance
+        totalLiabilities += Math.abs(currentBalance);
+      }
+    });
+
+    const netWorth = totalAssets - totalLiabilities;
+
+    res.json({
+      total_assets: totalAssets,
+      total_liabilities: totalLiabilities,
+      net_worth: netWorth,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Create source
 app.post("/api/sources", (req, res) => {
   try {
-    const { name, type, parser_name } = req.body;
+    const {
+      name,
+      type,
+      parser_name,
+      starting_balance,
+      starting_balance_date,
+      account_type,
+      include_in_net_worth,
+    } = req.body;
     const id = uuidv4();
 
     const stmt = db.prepare(`
-      INSERT INTO sources (id, name, type, parser_name)
-      VALUES (?, ?, ?, ?)
+      INSERT INTO sources (
+        id, name, type, parser_name, starting_balance, 
+        starting_balance_date, account_type, include_in_net_worth
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    stmt.run(id, name, type, parser_name || null);
+    // Determine account_type based on source type if not provided
+    let finalAccountType = account_type;
+    if (!finalAccountType) {
+      finalAccountType = type === "credit_card" ? "liability" : "asset";
+    }
+
+    stmt.run(
+      id,
+      name,
+      type,
+      parser_name || null,
+      starting_balance || 0,
+      starting_balance_date || null,
+      finalAccountType,
+      include_in_net_worth !== undefined ? include_in_net_worth : 1
+    );
 
     const source = db.prepare("SELECT * FROM sources WHERE id = ?").get(id);
     res.status(201).json(source);

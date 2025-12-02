@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   Container,
   Typography,
@@ -17,20 +18,31 @@ import {
   Box,
   CircularProgress,
   Alert,
+  Button,
+  IconButton,
 } from "@mui/material";
+import CallSplitIcon from "@mui/icons-material/CallSplit";
 import { useTransactions } from "../hooks/use-transactions";
 import { useCategories } from "../hooks/use-categories";
 import { useSources } from "../hooks/use-sources";
+import { useSplits } from "../hooks/use-splits";
 import { TransactionTags } from "../components/transaction-tags";
+import { SplitTransactionDialog } from "../components/split-transaction-dialog";
+import type { Transaction } from "../types/budget";
+import type { CreateSplitRequest } from "../types/split";
 
 export const Route = createFileRoute("/transactions")({
   component: TransactionsPage,
 });
 
 function TransactionsPage() {
-  const { transactions, loading: txnLoading, error: txnError, updateTransaction } = useTransactions();
-  const { flatCategories, loading: catLoading } = useCategories(true);
+  const { transactions, loading: txnLoading, error: txnError, updateTransaction, refetch } = useTransactions();
+  const { flatCategories, categories, loading: catLoading } = useCategories(true);
   const { sources } = useSources();
+  const { saveSplits } = useSplits();
+  
+  const [splitDialogOpen, setSplitDialogOpen] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
 
   // Filter to only show uncategorized transactions
   const uncategorizedTransactions = transactions.filter((t) => !t.category_id);
@@ -42,6 +54,28 @@ function TransactionsPage() {
       });
     } catch (err) {
       console.error("Failed to update category:", err);
+    }
+  };
+
+  const handleOpenSplitDialog = (transaction: Transaction) => {
+    setSelectedTransaction(transaction);
+    setSplitDialogOpen(true);
+  };
+
+  const handleCloseSplitDialog = () => {
+    setSplitDialogOpen(false);
+    setSelectedTransaction(null);
+  };
+
+  const handleSaveSplits = async (splits: CreateSplitRequest[]) => {
+    if (!selectedTransaction) return;
+    
+    try {
+      await saveSplits(selectedTransaction.id, { splits });
+      await refetch(); // Refresh transactions
+    } catch (err) {
+      console.error("Failed to save splits:", err);
+      throw err;
     }
   };
 
@@ -135,13 +169,15 @@ function TransactionsPage() {
                   <TableCell>Category</TableCell>
                   <TableCell>Tags</TableCell>
                   <TableCell>Type</TableCell>
+                  <TableCell>Transfer</TableCell>
                   <TableCell align="right">Amount</TableCell>
+                  <TableCell align="center">Split</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {uncategorizedTransactions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 8 }}>
+                    <TableCell colSpan={9} align="center" sx={{ py: 8 }}>
                       <Typography variant="h6" color="text.secondary">
                         🎉 All transactions categorized!
                       </Typography>
@@ -208,6 +244,21 @@ function TransactionsPage() {
                         );
                       })()}
                     </TableCell>
+                    <TableCell>
+                      {transaction.transfer_linked_transaction_id ? (
+                        <Chip
+                          label="Linked"
+                          color="warning"
+                          size="small"
+                          variant="outlined"
+                          title="This transaction is linked as a transfer (excluded from balance calculations)"
+                        />
+                      ) : (
+                        <Typography variant="caption" color="text.secondary">
+                          -
+                        </Typography>
+                      )}
+                    </TableCell>
                     <TableCell align="right">
                       {(() => {
                         const source = sources.find((s) => s.id === transaction.source);
@@ -225,6 +276,16 @@ function TransactionsPage() {
                         );
                       })()}
                     </TableCell>
+                    <TableCell align="center">
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        startIcon={<CallSplitIcon />}
+                        onClick={() => handleOpenSplitDialog(transaction)}
+                      >
+                        Split
+                      </Button>
+                    </TableCell>
                   </TableRow>
                   ))
                 )}
@@ -233,6 +294,14 @@ function TransactionsPage() {
           </TableContainer>
         </CardContent>
       </Card>
+
+      <SplitTransactionDialog
+        open={splitDialogOpen}
+        transaction={selectedTransaction}
+        categories={categories}
+        onClose={handleCloseSplitDialog}
+        onSave={handleSaveSplits}
+      />
     </Container>
   );
 }

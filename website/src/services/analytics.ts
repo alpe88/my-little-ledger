@@ -34,3 +34,5 @@ export const analyticsService = {
     return api.get<MonthlyTrend[]>("/analytics/monthly-trends");
   },
 };
+
+
