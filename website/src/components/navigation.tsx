@@ -1,7 +1,5 @@
-import { AppBar, Toolbar, Typography, Button, Box } from "@mui/material";
 import { Link } from "@tanstack/react-router";
 import ColorModeSelect from "../theme/color-mode-select";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 
 export default function Navigation() {
   const navItems = [
@@ -16,53 +14,30 @@ export default function Navigation() {
   ];
 
   return (
-    <AppBar 
-      position="static" 
-      sx={{ 
-        bgcolor: "#1976d2",
-        backgroundImage: "none",
-      }}
-    >
-      <Toolbar>
-        <AccountBalanceWalletIcon sx={{ mr: 2, color: "#ffffff" }} />
-        <Typography 
-          variant="h6" 
-          component="div" 
-          sx={{ flexGrow: 0, mr: 4, color: "#ffffff", fontWeight: "bold" }}
-        >
-          My Little Ledger
-        </Typography>
+    <header className="border-b border-border bg-primary text-primary-foreground">
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 py-3 md:px-6">
+        <span className="text-xl">💼</span>
+        <h1 className="mr-4 text-lg font-bold">My Little Ledger</h1>
 
-        <Box sx={{ flexGrow: 1, display: "flex", gap: 1 }}>
+        <nav className="flex flex-1 flex-wrap gap-1">
           {navItems.map((item) => (
-            <Button
+            <Link
               key={item.path}
-              component={Link}
               to={item.path}
-              sx={{
-                color: "#ffffff !important",
-                fontWeight: 500,
-                fontSize: "0.95rem",
-                "&:hover": {
-                  bgcolor: "rgba(255, 255, 255, 0.15)",
-                },
-              }}
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-primary-foreground/90 transition hover:bg-white/15 hover:text-primary-foreground"
               activeProps={{
-                style: {
-                  fontWeight: "bold",
-                  backgroundColor: "rgba(255, 255, 255, 0.25)",
-                  textDecoration: "underline",
-                },
+                className:
+                  "rounded-md bg-white/25 px-3 py-1.5 text-sm font-semibold text-primary-foreground underline",
               }}
             >
               {item.label}
-            </Button>
+            </Link>
           ))}
-        </Box>
+        </nav>
 
         <ColorModeSelect />
-      </Toolbar>
-    </AppBar>
+      </div>
+    </header>
   );
 }
 

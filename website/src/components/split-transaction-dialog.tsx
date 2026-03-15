@@ -1,23 +1,4 @@
 import { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  Typography,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  IconButton,
-  Alert,
-  Chip,
-} from "@mui/material";
-import DeleteIcon from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";
 import type { Transaction } from "../types/budget";
 import type { BudgetCategory } from "../types/budget";
 import type { CreateSplitRequest } from "../types/split";
@@ -149,161 +130,125 @@ export function SplitTransactionDialog({
   });
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-      <DialogTitle>
-        Split Transaction
-        <Typography variant="body2" color="text.secondary">
-          {transaction.description}
-        </Typography>
-      </DialogTitle>
-      <DialogContent>
-        <Box sx={{ mb: 2, p: 2, bgcolor: "action.hover", borderRadius: 1 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-            <Typography variant="body2">Transaction Amount:</Typography>
-            <Typography variant="body1" fontWeight="medium">
-              ${Math.abs(transactionAmount).toFixed(2)}
-            </Typography>
-          </Box>
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-            <Typography variant="body2">Split Total:</Typography>
-            <Typography
-              variant="body1"
-              fontWeight="medium"
-              color={isValid ? "success.main" : "warning.main"}
-            >
-              ${Math.abs(splitTotal).toFixed(2)}
-            </Typography>
-          </Box>
-          <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-            <Typography variant="body2">Remaining:</Typography>
-            <Typography
-              variant="body1"
-              fontWeight="bold"
-              color={Math.abs(remaining) < 0.01 ? "success.main" : "error.main"}
-            >
-              ${Math.abs(remaining).toFixed(2)}
-            </Typography>
-          </Box>
-        </Box>
+    open ? (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+        <div className="w-full max-w-5xl rounded-lg border border-border bg-background shadow-lg">
+          <div className="border-b border-border p-4">
+            <h3 className="text-lg font-semibold">Split Transaction</h3>
+            <p className="text-sm text-muted-foreground">{transaction.description}</p>
+          </div>
 
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
-          </Alert>
-        )}
-
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {splits.map((split, index) => (
-            <Box
-              key={split.id}
-              sx={{
-                display: "flex",
-                gap: 1,
-                alignItems: "flex-start",
-                p: 2,
-                border: 1,
-                borderColor: "divider",
-                borderRadius: 1,
-              }}
-            >
-              <Typography variant="body2" sx={{ mt: 2, minWidth: 30 }}>
-                #{index + 1}
-              </Typography>
-
-              <FormControl sx={{ flex: 1 }} size="small">
-                <InputLabel>Category</InputLabel>
-                <Select
-                  value={split.category_id}
-                  label="Category"
-                  onChange={(e) =>
-                    handleUpdateSplit(split.id, "category_id", e.target.value)
-                  }
+          <div className="space-y-3 p-4">
+            <div className="rounded-lg bg-muted/60 p-3 text-sm">
+              <div className="flex justify-between py-1">
+                <span>Transaction Amount:</span>
+                <span className="font-medium">${Math.abs(transactionAmount).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span>Split Total:</span>
+                <span className={`font-medium ${isValid ? "text-emerald-600" : "text-amber-600"}`}>
+                  ${Math.abs(splitTotal).toFixed(2)}
+                </span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span>Remaining:</span>
+                <span
+                  className={`font-bold ${
+                    Math.abs(remaining) < 0.01 ? "text-emerald-600" : "text-red-600"
+                  }`}
                 >
-                  {flatCategories.map((cat) => (
-                    <MenuItem key={cat.id} value={cat.id}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1,
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            width: 12,
-                            height: 12,
-                            borderRadius: "50%",
-                            bgcolor: cat.color || "#757575",
-                          }}
-                        />
-                        {cat.name}
-                        {cat.parent_id && (
-                          <Chip label="Tag" size="small" sx={{ ml: 1 }} />
-                        )}
-                      </Box>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+                  ${Math.abs(remaining).toFixed(2)}
+                </span>
+              </div>
+            </div>
 
-              <TextField
-                type="number"
-                label="Amount"
-                value={split.amount}
-                onChange={(e) =>
-                  handleUpdateSplit(split.id, "amount", e.target.value)
-                }
-                size="small"
-                sx={{ width: 120 }}
-                InputProps={{
-                  startAdornment: "$",
-                }}
-              />
+            {error && (
+              <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {error}
+              </div>
+            )}
 
-              <TextField
-                label="Notes (optional)"
+            <div className="space-y-2">
+          {splits.map((split, index) => (
+            <div
+              key={split.id}
+              className="grid grid-cols-1 gap-2 rounded-md border border-border p-3 lg:grid-cols-[50px_1fr_140px_1fr_50px]"
+            >
+              <span className="pt-2 text-sm">#{index + 1}</span>
+
+              <select
+                value={split.category_id}
+                onChange={(e) => handleUpdateSplit(split.id, "category_id", e.target.value)}
+                className="rounded-md border border-border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">Category</option>
+                {flatCategories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.parent_id ? "→ " : ""}
+                    {cat.name}
+                    {cat.parent_id ? " (Tag)" : ""}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex items-center rounded-md border border-border px-2">
+                <span className="text-sm text-muted-foreground">$</span>
+                <input
+                  type="number"
+                  value={split.amount}
+                  onChange={(e) => handleUpdateSplit(split.id, "amount", e.target.value)}
+                  className="w-full bg-transparent px-2 py-2 text-sm outline-none"
+                />
+              </div>
+
+              <input
+                placeholder="Notes (optional)"
                 value={split.notes}
-                onChange={(e) =>
-                  handleUpdateSplit(split.id, "notes", e.target.value)
-                }
-                size="small"
-                sx={{ flex: 1 }}
+                onChange={(e) => handleUpdateSplit(split.id, "notes", e.target.value)}
+                className="rounded-md border border-border bg-background px-3 py-2 text-sm"
               />
-
-              <IconButton
+              <button
+                type="button"
                 onClick={() => handleRemoveSplit(split.id)}
                 disabled={splits.length === 1}
-                size="small"
-                color="error"
+                className="rounded-md border border-red-300 px-2 py-2 text-sm text-red-600 disabled:opacity-60"
               >
-                <DeleteIcon />
-              </IconButton>
-            </Box>
+                ×
+              </button>
+            </div>
           ))}
-        </Box>
+            </div>
 
-        <Button
-          startIcon={<AddIcon />}
-          onClick={handleAddSplit}
-          sx={{ mt: 2 }}
-          variant="outlined"
-        >
-          Add Split
-        </Button>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={submitting}>
-          Cancel
-        </Button>
-        <Button
-          onClick={handleSave}
-          variant="contained"
-          disabled={!isValid || submitting}
-        >
-          {submitting ? "Saving..." : "Save Splits"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+            <button
+              type="button"
+              onClick={handleAddSplit}
+              className="rounded-md border border-border px-3 py-2 text-sm"
+            >
+              + Add Split
+            </button>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-border p-4">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={submitting}
+              className="rounded-md border border-border px-3 py-2 text-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={!isValid || submitting}
+              className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              {submitting ? "Saving..." : "Save Splits"}
+            </button>
+          </div>
+        </div>
+      </div>
+    ) : null
   );
 }
 

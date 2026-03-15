@@ -1,9 +1,9 @@
 import ReactDOM from "react-dom/client";
 import { StrictMode } from "react";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
-import CssBaseline from "@mui/material/CssBaseline";
 import { AppTheme } from "./theme/theme-provider";
 import { routeTree } from "./routeTree.gen";
+import "./index.css";
 
 // Create a new router instance
 const router = createRouter({ routeTree });
@@ -22,7 +22,6 @@ if (!rootElement.innerHTML) {
   ReactDOM.createRoot(rootElement).render(
     <StrictMode>
       <AppTheme>
-        <CssBaseline />
         <RouterProvider router={router} />
       </AppTheme>
     </StrictMode>

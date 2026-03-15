@@ -1,19 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  TextField,
-  Button,
-  Box,
-  List,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { useCategories } from "../hooks/use-categories";
 import { CategoryTreeItem } from "../components/category-tree-item";
 import { AddSubcategoryDialog } from "../components/add-subcategory-dialog";
@@ -160,84 +146,60 @@ function BudgetAllocation() {
 
   if (loading) {
     return (
-      <Container maxWidth="md">
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress />
-        </Box>
-      </Container>
+      <div className="py-8 text-center text-muted-foreground">Loading categories...</div>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="md">
-        <Alert severity="error" sx={{ mt: 2 }}>
-          Failed to load categories: {error.message}
-        </Alert>
-      </Container>
+      <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        Failed to load categories: {error.message}
+      </div>
     );
   }
 
   return (
-    <Container maxWidth="md">
-      <Typography variant="h4" gutterBottom>
-        Budget Allocation
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
-        Set spending limits for each category and subcategory
-      </Typography>
+    <div className="mx-auto w-full max-w-4xl space-y-4">
+      <div>
+        <h2 className="text-3xl font-bold">Budget Allocation</h2>
+        <p className="mt-1 text-muted-foreground">
+          Set spending limits for each category and subcategory
+        </p>
+      </div>
 
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-            }}
+      <section className="rounded-lg border border-border bg-card p-5">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+          <div>
+            <h3 className="text-lg font-semibold">Total Monthly Budget</h3>
+            <p className="mt-1 text-4xl font-bold text-primary">${totalAllocated.toFixed(2)}</p>
+            <p className="text-xs text-muted-foreground">{categories.length} parent categories</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setWizardOpen(true)}
+            className="rounded-md border border-border px-3 py-2 text-sm"
           >
-            <Box>
-              <Typography variant="h6" gutterBottom>
-                Total Monthly Budget
-              </Typography>
-              <Typography variant="h3" color="primary">
-                ${totalAllocated.toFixed(2)}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {categories.length} parent categories
-              </Typography>
-            </Box>
-            <Button
-              variant="outlined"
-              startIcon={<AutoAwesomeIcon />}
-              onClick={() => setWizardOpen(true)}
-              size="large"
-            >
-              Build Budget Wizard
-            </Button>
-          </Box>
+            ✨ Build Budget Wizard
+          </button>
+        </div>
 
-          {totalAllocated === 0 && (
-            <Alert severity="info" sx={{ mt: 2 }}>
-              <strong>New to budgeting?</strong> Use the <strong>Build Budget
-              Wizard</strong> to answer simple questions about your expenses.
-              We'll create a detailed budget for you!
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
+        {totalAllocated === 0 && (
+          <div className="mt-4 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
+            <strong>New to budgeting?</strong> Use the <strong>Build Budget Wizard</strong> to
+            answer simple questions about your expenses. We&apos;ll create a detailed budget for
+            you.
+          </div>
+        )}
+      </section>
 
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Budget Categories
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Set your monthly budget for each category. Click{" "}
-            <strong>Add Tag</strong> to add tags for tracking spending breakdown.
-          </Typography>
+      <section className="rounded-lg border border-border bg-card p-5">
+        <h3 className="text-lg font-semibold">Budget Categories</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Set your monthly budget for each category. Click <strong>Add Tag</strong> to add tags
+          for tracking spending breakdown.
+        </p>
 
-          <List>
+        <div className="mt-3 space-y-2">
             {categories.map((category) => (
               <CategoryTreeItem
                 key={category.id}
@@ -248,45 +210,39 @@ function BudgetAllocation() {
                 onAddSubcategory={handleOpenSubcategoryDialog}
               />
             ))}
-          </List>
+          </div>
 
-          <Box sx={{ mt: 3, p: 2, bgcolor: "action.hover", borderRadius: 1 }}>
-            <Typography variant="subtitle2" gutterBottom>
-              Add New Budget Category
-            </Typography>
-            <Box sx={{ display: "flex", gap: 2, mt: 2 }}>
-              <TextField
-                label="Category Name"
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value)}
-                size="small"
-                placeholder="e.g., Housing, Utilities"
-                fullWidth
-              />
-              <TextField
-                label="Monthly Budget"
+        <div className="mt-4 rounded-lg bg-muted/50 p-3">
+          <h4 className="text-sm font-semibold">Add New Budget Category</h4>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+              placeholder="Category Name (e.g., Housing, Utilities)"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+            <div className="flex items-center rounded-md border border-border bg-background px-2 sm:w-44">
+              <span className="text-sm text-muted-foreground">$</span>
+              <input
                 type="number"
                 value={newAmount}
                 onChange={(e) => setNewAmount(e.target.value)}
-                size="small"
-                sx={{ width: 150 }}
-                InputProps={{
-                  startAdornment: "$",
-                }}
-                helperText="Optional"
+                placeholder="Monthly Budget"
+                className="w-full bg-transparent px-2 py-2 text-sm outline-none"
               />
-              <Button
-                variant="contained"
-                startIcon={<AddIcon />}
-                onClick={handleAddParentCategory}
-                disabled={!newCategory}
-              >
-                Add
-              </Button>
-            </Box>
-          </Box>
-        </CardContent>
-      </Card>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddParentCategory}
+              disabled={!newCategory}
+              className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              + Add
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">Monthly budget is optional.</p>
+        </div>
+      </section>
 
       <AddSubcategoryDialog
         open={subcategoryDialogOpen}
@@ -301,6 +257,6 @@ function BudgetAllocation() {
         onComplete={handleWizardComplete}
         existingCategories={categories}
       />
-    </Container>
+    </div>
   );
 }

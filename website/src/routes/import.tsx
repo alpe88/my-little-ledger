@@ -1,36 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Button,
-  Box,
-  Alert,
-  CircularProgress,
-  TextField,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
-  Chip,
-} from "@mui/material";
-import UploadFileIcon from "@mui/icons-material/UploadFile";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import AddIcon from "@mui/icons-material/Add";
-import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import { useTransactions } from "../hooks/use-transactions";
 import { useSources } from "../hooks/use-sources";
 import { useCategories } from "../hooks/use-categories";
@@ -265,417 +234,342 @@ function ImportTransactions() {
   }
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom>
-        Import Transactions
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
-        Upload CSV files from your bank accounts or credit cards
-      </Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-4">
+      <div>
+        <h2 className="text-3xl font-bold">Import Transactions</h2>
+        <p className="mt-1 text-muted-foreground">
+          Upload CSV files from your bank accounts or credit cards
+        </p>
+      </div>
 
-      <Card sx={{ mb: 3 }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Step 1: Select Source
-          </Typography>
-          
-          <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start", mb: 3 }}>
-            <FormControl fullWidth>
-              <InputLabel>Source (Bank/Card)</InputLabel>
-              <Select
-                value={selectedSourceId}
-                onChange={(e) => setSelectedSourceId(e.target.value)}
-                label="Source (Bank/Card)"
-              >
-                {sources.map((source) => (
-                  <MenuItem key={source.id} value={source.id}>
-                    {source.name} ({source.type.replace("_", " ")})
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Button
-              variant="outlined"
-              startIcon={<AddIcon />}
-              onClick={() => setShowNewSourceDialog(true)}
-              sx={{ minWidth: 150, height: 56 }}
-            >
-              New Source
-            </Button>
-          </Box>
+      <section className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-lg font-semibold">Step 1: Select Source</h3>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <select
+            value={selectedSourceId}
+            onChange={(e) => setSelectedSourceId(e.target.value)}
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+          >
+            <option value="">Select source</option>
+            {sources.map((source) => (
+              <option key={source.id} value={source.id}>
+                {source.name} ({source.type.replace("_", " ")})
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => setShowNewSourceDialog(true)}
+            className="rounded-md border border-border px-3 py-2 text-sm whitespace-nowrap"
+          >
+            + New Source
+          </button>
+        </div>
 
-          <Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
-            Step 2: Upload CSV File
-          </Typography>
-          <Box sx={{ textAlign: "center", py: 4 }}>
-            <Button
-              variant="contained"
-              component="label"
-              startIcon={<UploadFileIcon />}
-              size="large"
+        <h3 className="mt-5 text-lg font-semibold">Step 2: Upload CSV File</h3>
+        <div className="mt-2 text-center">
+          <label className="inline-flex cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+            {loadingPreview ? "Loading..." : "Upload CSV File"}
+            <input
+              type="file"
+              hidden
+              accept=".csv"
+              onChange={handleFileUpload}
               disabled={!selectedSourceId || importing || loadingPreview}
-            >
-              {loadingPreview ? "Loading..." : "Upload CSV File"}
-              <input
-                type="file"
-                hidden
-                accept=".csv"
-                onChange={handleFileUpload}
-              />
-            </Button>
-          </Box>
+            />
+          </label>
+        </div>
 
-          {loadingPreview && (
-            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
-              <CircularProgress />
-            </Box>
-          )}
+        {loadingPreview && <p className="mt-2 text-center text-sm text-muted-foreground">Reading CSV preview...</p>}
+        {error && <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+        {success && (
+          <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+            <p>{success}</p>
+            <a href="/transactions" className="mt-2 inline-block rounded-md border border-emerald-300 px-2 py-1 text-xs">
+              View Transactions
+            </a>
+          </div>
+        )}
+      </section>
 
-          {error && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {error}
-            </Alert>
-          )}
-
-          {success && (
-            <Alert severity="success" sx={{ mt: 2 }} icon={<CheckCircleIcon />}>
-              {success}
-              <Box sx={{ mt: 2, display: "flex", gap: 2 }}>
-                <Button variant="outlined" size="small" href="/transactions">
-                  View Transactions
-                </Button>
-              </Box>
-            </Alert>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* CSV Preview & Column Mapping */}
       {csvPreview && (
-        <>
-          <Card sx={{ mb: 3 }}>
-            <CardContent>
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-                <Typography variant="h6">
-                  CSV Preview ({csvPreview.totalRows} rows)
-                </Typography>
-                {savedMapping && (
-                  <Chip 
-                    label="Using Saved Mapping" 
-                    color="success" 
-                    size="small"
+        <section className="rounded-lg border border-border bg-card p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-lg font-semibold">CSV Preview ({csvPreview.totalRows} rows)</h3>
+            {savedMapping && (
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs text-emerald-700">
+                Using Saved Mapping
+              </span>
+            )}
+          </div>
+
+          <div className="mb-4 overflow-x-auto rounded-md border border-border">
+            <table className="min-w-full text-sm">
+              <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  {csvPreview.headers.map((header, idx) => (
+                    <th key={idx} className="px-2 py-1">{header}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {csvPreview.previewRows.map((row, rowIdx) => (
+                  <tr key={rowIdx} className="border-t border-border">
+                    {row.map((cell, cellIdx) => (
+                      <td key={cellIdx} className="px-2 py-1">{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="text-lg font-semibold">Step 3: Map Columns</h3>
+          <div className="mb-3 mt-1 rounded-md border border-blue-200 bg-blue-50 p-2 text-sm text-blue-700">
+            Tell us which columns contain what data so we can import correctly.
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <SelectField label="Date Column *" value={dateColumn} onChange={setDateColumn} options={csvPreview.headers} />
+            <SelectField
+              label="Description Column *"
+              value={descriptionColumn}
+              onChange={setDescriptionColumn}
+              options={csvPreview.headers}
+            />
+            <SelectField
+              label="Amount Format *"
+              value={amountFormat}
+              onChange={(value) => setAmountFormat(value as "single" | "split")}
+              options={[
+                { value: "single", label: "Single Column (one amount per row)" },
+                { value: "split", label: "Separate Debit/Credit Columns" },
+              ]}
+            />
+            <SelectField
+              label="Date Format"
+              value={dateFormat}
+              onChange={setDateFormat}
+              options={["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"]}
+            />
+
+            {amountFormat === "single" ? (
+              <>
+                <SelectField
+                  label="Amount Column *"
+                  value={amountColumn}
+                  onChange={setAmountColumn}
+                  options={csvPreview.headers}
+                />
+                <label className="flex items-start gap-2 rounded-md border border-border p-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={reverseSign}
+                    onChange={(e) => setReverseSign(e.target.checked)}
+                    className="mt-0.5"
                   />
-                )}
-              </Box>
+                  <span>
+                    <span className="font-medium">Reverse sign (+ becomes -, - becomes +)</span>
+                    <br />
+                    <span className="text-xs text-muted-foreground">
+                      For banks like Amex where charges are positive
+                    </span>
+                  </span>
+                </label>
+              </>
+            ) : (
+              <>
+                <SelectField
+                  label="Debit Column * (Money Out)"
+                  value={debitColumn}
+                  onChange={setDebitColumn}
+                  options={csvPreview.headers}
+                />
+                <SelectField
+                  label="Credit Column * (Money In)"
+                  value={creditColumn}
+                  onChange={setCreditColumn}
+                  options={csvPreview.headers}
+                />
+              </>
+            )}
+          </div>
 
-              <TableContainer component={Paper} variant="outlined" sx={{ mb: 3 }}>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      {csvPreview.headers.map((header, idx) => (
-                        <TableCell key={idx} sx={{ fontWeight: "bold", bgcolor: "action.hover" }}>
-                          {header}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {csvPreview.previewRows.map((row, rowIdx) => (
-                      <TableRow key={rowIdx} hover>
-                        {row.map((cell, cellIdx) => (
-                          <TableCell key={cellIdx}>{cell}</TableCell>
-                        ))}
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={saveMapping}
+              onChange={(e) => setSaveMapping(e.target.checked)}
+            />
+            Save this mapping for future imports from this source
+          </label>
 
-              <Typography variant="h6" gutterBottom>
-                Step 3: Map Columns
-              </Typography>
-              <Alert severity="info" sx={{ mb: 3 }}>
-                Tell us which columns contain what data so we can import correctly.
-              </Alert>
-
-              <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mb: 3 }}>
-                <FormControl fullWidth>
-                  <InputLabel>Date Column *</InputLabel>
-                  <Select
-                    value={dateColumn}
-                    onChange={(e) => setDateColumn(e.target.value)}
-                    label="Date Column *"
-                  >
-                    {csvPreview.headers.map((header) => (
-                      <MenuItem key={header} value={header}>
-                        {header}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-
-                <FormControl fullWidth>
-                  <InputLabel>Description Column *</InputLabel>
-                  <Select
-                    value={descriptionColumn}
-                    onChange={(e) => setDescriptionColumn(e.target.value)}
-                    label="Description Column *"
-                  >
-                    {csvPreview.headers.map((header) => (
-                      <MenuItem key={header} value={header}>
-                        {header}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-
-                <FormControl fullWidth>
-                  <InputLabel>Amount Format *</InputLabel>
-                  <Select
-                    value={amountFormat}
-                    onChange={(e) => setAmountFormat(e.target.value as "single" | "split")}
-                    label="Amount Format *"
-                  >
-                    <MenuItem value="single">Single Column (one amount per row)</MenuItem>
-                    <MenuItem value="split">Separate Debit/Credit Columns</MenuItem>
-                  </Select>
-                </FormControl>
-
-                <FormControl fullWidth>
-                  <InputLabel>Date Format</InputLabel>
-                  <Select
-                    value={dateFormat}
-                    onChange={(e) => setDateFormat(e.target.value)}
-                    label="Date Format"
-                  >
-                    <MenuItem value="MM/DD/YYYY">MM/DD/YYYY</MenuItem>
-                    <MenuItem value="DD/MM/YYYY">DD/MM/YYYY</MenuItem>
-                    <MenuItem value="YYYY-MM-DD">YYYY-MM-DD</MenuItem>
-                  </Select>
-                </FormControl>
-
-                {amountFormat === "single" ? (
-                  <>
-                    <FormControl fullWidth>
-                      <InputLabel>Amount Column *</InputLabel>
-                      <Select
-                        value={amountColumn}
-                        onChange={(e) => setAmountColumn(e.target.value)}
-                        label="Amount Column *"
-                      >
-                        {csvPreview.headers.map((header) => (
-                          <MenuItem key={header} value={header}>
-                            {header}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                    
-                    <Box sx={{ display: "flex", alignItems: "center" }}>
-                      <input
-                        type="checkbox"
-                        id="reverse-sign"
-                        checked={reverseSign}
-                        onChange={(e) => setReverseSign(e.target.checked)}
-                        style={{ marginRight: 8 }}
-                      />
-                      <label htmlFor="reverse-sign">
-                        <Typography variant="body2">
-                          Reverse sign (+ becomes -, - becomes +)
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          For banks like Amex where charges are positive
-                        </Typography>
-                      </label>
-                    </Box>
-                  </>
-                ) : (
-                  <>
-                    <FormControl fullWidth>
-                      <InputLabel>Debit Column * (Money Out)</InputLabel>
-                      <Select
-                        value={debitColumn}
-                        onChange={(e) => setDebitColumn(e.target.value)}
-                        label="Debit Column * (Money Out)"
-                      >
-                        {csvPreview.headers.map((header) => (
-                          <MenuItem key={header} value={header}>
-                            {header}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-
-                    <FormControl fullWidth>
-                      <InputLabel>Credit Column * (Money In)</InputLabel>
-                      <Select
-                        value={creditColumn}
-                        onChange={(e) => setCreditColumn(e.target.value)}
-                        label="Credit Column * (Money In)"
-                      >
-                        {csvPreview.headers.map((header) => (
-                          <MenuItem key={header} value={header}>
-                            {header}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-                  </>
-                )}
-              </Box>
-
-              <Box sx={{ mb: 3 }}>
-                <FormControl>
-                  <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <input
-                      type="checkbox"
-                      id="save-mapping"
-                      checked={saveMapping}
-                      onChange={(e) => setSaveMapping(e.target.checked)}
-                      style={{ marginRight: 8 }}
-                    />
-                    <label htmlFor="save-mapping">
-                      <Typography variant="body2">
-                        Save this mapping for future imports from this source
-                      </Typography>
-                    </label>
-                  </Box>
-                </FormControl>
-              </Box>
-
-              <Box sx={{ display: "flex", gap: 2, justifyContent: "flex-end" }}>
-                <Button 
-                  variant="outlined" 
-                  onClick={handleCancelMapping}
-                  disabled={importing}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="contained"
-                  onClick={handleImportWithMapping}
-                  disabled={importing || !dateColumn || !descriptionColumn}
-                  startIcon={importing ? <CircularProgress size={20} /> : <CheckCircleIcon />}
-                >
-                  {importing ? "Importing..." : `Import ${csvPreview.totalRows} Transactions`}
-                </Button>
-              </Box>
-            </CardContent>
-          </Card>
-        </>
+          <div className="mt-4 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleCancelMapping}
+              disabled={importing}
+              className="rounded-md border border-border px-3 py-2 text-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleImportWithMapping}
+              disabled={importing || !dateColumn || !descriptionColumn}
+              className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              {importing ? "Importing..." : `Import ${csvPreview.totalRows} Transactions`}
+            </button>
+          </div>
+        </section>
       )}
 
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            CSV Format Guide
-          </Typography>
-          <Alert severity="info" sx={{ mb: 2 }}>
-            The importer supports multiple CSV formats and will automatically detect the format.
-          </Alert>
-          <Typography variant="body2" paragraph>
-            Supported formats:
-          </Typography>
-          <ul>
-            <li>
-              <strong>Generic Bank:</strong> Status, Date, Description, Debit, Credit, Member Name
-            </li>
-            <li>
-              <strong>Chase:</strong> Transaction Date, Post Date, Description, Category, Type, Amount
-            </li>
-            <li>
-              <strong>Amex:</strong> Date, Description, Amount, Member
-            </li>
-          </ul>
-        </CardContent>
-      </Card>
+      <section className="rounded-lg border border-border bg-card p-4">
+        <h3 className="text-lg font-semibold">CSV Format Guide</h3>
+        <div className="mt-2 rounded-md border border-blue-200 bg-blue-50 p-2 text-sm text-blue-700">
+          The importer supports multiple CSV formats and will automatically detect the format.
+        </div>
+        <p className="mt-2 text-sm">Supported formats:</p>
+        <ul className="ml-5 mt-1 list-disc text-sm">
+          <li><strong>Generic Bank:</strong> Status, Date, Description, Debit, Credit, Member Name</li>
+          <li><strong>Chase:</strong> Transaction Date, Post Date, Description, Category, Type, Amount</li>
+          <li><strong>Amex:</strong> Date, Description, Amount, Member</li>
+        </ul>
+      </section>
 
-      <Card sx={{ mt: 3, borderColor: "error.main", borderWidth: 1 }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom color="error">
-            Danger Zone
-          </Typography>
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            This action cannot be undone. All transaction data will be permanently deleted.
-          </Alert>
-          <Button
-            variant="outlined"
-            color="error"
-            startIcon={<DeleteForeverIcon />}
-            onClick={() => setShowDeleteAllDialog(true)}
-            disabled={deleting}
-          >
-            Clear All Transactions
-          </Button>
-        </CardContent>
-      </Card>
+      <section className="rounded-lg border border-red-300 bg-red-50 p-4">
+        <h3 className="text-lg font-semibold text-red-700">Danger Zone</h3>
+        <div className="mt-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-sm text-amber-800">
+          This action cannot be undone. All transaction data will be permanently deleted.
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowDeleteAllDialog(true)}
+          disabled={deleting}
+          className="mt-3 rounded-md border border-red-300 bg-white px-3 py-2 text-sm text-red-700 disabled:opacity-60"
+        >
+          🗑 Clear All Transactions
+        </button>
+      </section>
 
-      {/* New Source Dialog */}
-      <Dialog open={showNewSourceDialog} onClose={() => setShowNewSourceDialog(false)}>
-        <DialogTitle>Create New Source</DialogTitle>
-        <DialogContent>
-          <TextField
-            autoFocus
-            margin="dense"
-            label="Source Name"
-            fullWidth
-            value={newSourceName}
-            onChange={(e) => setNewSourceName(e.target.value)}
-            placeholder="e.g., Chase Sapphire, Wells Fargo Checking"
-            sx={{ mb: 2, mt: 1 }}
-          />
-          <FormControl fullWidth>
-            <InputLabel>Type</InputLabel>
-            <Select
-              value={newSourceType}
-              onChange={(e) => setNewSourceType(e.target.value)}
-              label="Type"
-            >
-              <MenuItem value="checking">Checking Account</MenuItem>
-              <MenuItem value="savings">Savings Account</MenuItem>
-              <MenuItem value="credit_card">Credit Card</MenuItem>
-              <MenuItem value="other">Other</MenuItem>
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowNewSourceDialog(false)}>Cancel</Button>
-          <Button onClick={handleCreateSource} variant="contained" disabled={!newSourceName}>
-            Create
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {showNewSourceDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-5 shadow-lg">
+            <h3 className="text-lg font-semibold">Create New Source</h3>
+            <div className="mt-3 space-y-3">
+              <input
+                autoFocus
+                value={newSourceName}
+                onChange={(e) => setNewSourceName(e.target.value)}
+                placeholder="Source Name (e.g., Chase Sapphire, Wells Fargo Checking)"
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              />
+              <select
+                value={newSourceType}
+                onChange={(e) => setNewSourceType(e.target.value)}
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              >
+                <option value="checking">Checking Account</option>
+                <option value="savings">Savings Account</option>
+                <option value="credit_card">Credit Card</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowNewSourceDialog(false)}
+                className="rounded-md border border-border px-3 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleCreateSource}
+                disabled={!newSourceName}
+                className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+              >
+                Create
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
-      {/* Delete All Confirmation Dialog */}
-      <Dialog
-        open={showDeleteAllDialog}
-        onClose={() => !deleting && setShowDeleteAllDialog(false)}
+      {showDeleteAllDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-5 shadow-lg">
+            <h3 className="text-lg font-semibold">Delete All Transactions?</h3>
+            <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <strong>Warning:</strong> This will permanently delete ALL transactions from the database.
+              This action cannot be undone!
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Are you sure you want to continue? You will need to re-import your CSV files after this.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteAllDialog(false)}
+                disabled={deleting}
+                className="rounded-md border border-border px-3 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAll}
+                disabled={deleting}
+                className="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+              >
+                {deleting ? "Deleting..." : "Delete All"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type SelectOption = string | { value: string; label: string };
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+}) {
+  return (
+    <label className="space-y-1 text-sm">
+      <span className="font-medium">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
       >
-        <DialogTitle>Delete All Transactions?</DialogTitle>
-        <DialogContent>
-          <Alert severity="error" sx={{ mb: 2 }}>
-            <strong>Warning:</strong> This will permanently delete ALL transactions from the database.
-            This action cannot be undone!
-          </Alert>
-          <Typography variant="body2">
-            Are you sure you want to continue? You will need to re-import your CSV files after this.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowDeleteAllDialog(false)} disabled={deleting}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleDeleteAll}
-            variant="contained"
-            color="error"
-            disabled={deleting}
-            startIcon={deleting ? <CircularProgress size={20} /> : <DeleteForeverIcon />}
-          >
-            {deleting ? "Deleting..." : "Delete All"}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
+        <option value="">Select...</option>
+        {options.map((option) => {
+          if (typeof option === "string") {
+            return (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            );
+          }
+          return (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          );
+        })}
+      </select>
+    </label>
   );
 }

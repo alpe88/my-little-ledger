@@ -1,19 +1,5 @@
 import { useState } from "react";
-import {
-  Box,
-  ListItem,
-  IconButton,
-  TextField,
-  Chip,
-  Collapse,
-  Button,
-} from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import DeleteIcon from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";
 import type { BudgetCategory } from "../types/budget";
-import { calculateCategoryTotal } from "../types/budget";
 
 interface CategoryTreeItemProps {
   category: BudgetCategory;
@@ -59,130 +45,102 @@ export function CategoryTreeItem({
   }
 
   return (
-    <Box>
-      <ListItem
-        sx={{
-          pl: level * 4,
-          borderLeft: level > 0 ? "2px solid #e0e0e0" : "none",
-          ml: level > 0 ? 2 : 0,
-          "&:hover": {
-            bgcolor: "action.hover",
-          },
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
+    <div className="space-y-2">
+      <div
+        className="space-y-2 rounded-md p-2 hover:bg-muted/60"
+        style={{
+          marginLeft: level > 0 ? 16 : 0,
+          paddingLeft: level * 8,
+          borderLeft: level > 0 ? "2px solid hsl(var(--border))" : "none",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", width: "100%" }}>
-          {/* Expand/Collapse button */}
+        <div className="flex items-center gap-2">
           {hasSubcategories ? (
-            <IconButton
-              size="small"
+            <button
+              type="button"
               onClick={() => setExpanded(!expanded)}
-              sx={{ mr: 1 }}
+              className="h-7 w-7 rounded border border-border text-xs"
             >
-              {expanded ? <ExpandMoreIcon /> : <ChevronRightIcon />}
-            </IconButton>
+              {expanded ? "▾" : "▸"}
+            </button>
           ) : (
-            <Box sx={{ width: 40 }} /> // Spacer for alignment
+            <div className="h-7 w-7" />
           )}
 
-          {/* Category Info */}
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-              flex: 1,
-            }}
-          >
-            <Chip
-              label={category.name}
-              size="small"
-              sx={{
-                bgcolor: isTag ? "#9E9E9E" : (category.color || "#757575"),
-                color: "white",
-                fontWeight: isParent ? "bold" : "normal",
+          <div className="flex flex-1 items-center gap-2">
+            <span
+              className="rounded-full px-3 py-1 text-xs text-white"
+              style={{
+                backgroundColor: isTag ? "#9E9E9E" : category.color || "#757575",
+                fontWeight: isParent ? 700 : 500,
               }}
-            />
+            >
+              {category.name}
+            </span>
             {isParent && hasSubcategories && (
-              <Chip
-                label={`${category.subcategories?.length} tags`}
-                size="small"
-                variant="outlined"
-              />
+              <span className="rounded-full border border-border px-2 py-0.5 text-xs">
+                {category.subcategories?.length} tags
+              </span>
             )}
             {isTag && (
-              <Chip
-                label="Tag"
-                size="small"
-                variant="outlined"
-                sx={{ fontSize: "0.7rem" }}
-              />
+              <span className="rounded-full border border-border px-2 py-0.5 text-[11px]">
+                Tag
+              </span>
             )}
-          </Box>
+          </div>
 
-          {/* Actions */}
-          <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+          <div className="flex items-center gap-2">
             {isParent && (
-              <Button
-                size="small"
-                startIcon={<AddIcon />}
+              <button
+                type="button"
                 onClick={() => onAddSubcategory(category.id)}
-                variant="outlined"
+                className="rounded-md border border-border px-2 py-1 text-xs"
               >
-                Add Tag
-              </Button>
+                + Add Tag
+              </button>
             )}
-            <IconButton
-              edge="end"
+            <button
+              type="button"
               onClick={() => onDelete(category.id)}
-              size="small"
-              color="error"
+              className="rounded-md border border-red-300 px-2 py-1 text-xs text-red-600"
             >
-              <DeleteIcon />
-            </IconButton>
-          </Box>
-        </Box>
+              Delete
+            </button>
+          </div>
+        </div>
 
-        {/* Amount Input - Only for parent (budget) categories */}
         {isParent && (
-          <Box sx={{ ml: 5, mt: 1, width: "100%" }}>
-            <TextField
-              type="number"
-              value={displayValue}
-              onChange={handleAmountChange}
-              onBlur={handleAmountBlur}
-              size="small"
-              sx={{ width: 200 }}
-              InputProps={{
-                startAdornment: "$",
-              }}
-              helperText="Monthly budget"
-            />
-          </Box>
-        )}
-        {/* Tags have no budget field */}
-      </ListItem>
-
-      {/* Subcategories */}
-      {hasSubcategories && (
-        <Collapse in={expanded} timeout="auto" unmountOnExit>
-          <Box>
-            {category.subcategories!.map((sub) => (
-              <CategoryTreeItem
-                key={sub.id}
-                category={sub}
-                level={level + 1}
-                onUpdate={onUpdate}
-                onDelete={onDelete}
-                onAddSubcategory={onAddSubcategory}
+          <div className="ml-9 w-full">
+            <label className="text-xs text-muted-foreground">Monthly budget</label>
+            <div className="mt-1 flex w-52 items-center rounded-md border border-border px-2">
+              <span className="text-sm text-muted-foreground">$</span>
+              <input
+                type="number"
+                value={displayValue}
+                onChange={handleAmountChange}
+                onBlur={handleAmountBlur}
+                className="w-full bg-transparent px-2 py-1.5 text-sm outline-none"
               />
-            ))}
-          </Box>
-        </Collapse>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {hasSubcategories && expanded && (
+        <div>
+          {category.subcategories!.map((sub) => (
+            <CategoryTreeItem
+              key={sub.id}
+              category={sub}
+              level={level + 1}
+              onUpdate={onUpdate}
+              onDelete={onDelete}
+              onAddSubcategory={onAddSubcategory}
+            />
+          ))}
+        </div>
       )}
-    </Box>
+    </div>
   );
 }
 

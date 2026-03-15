@@ -1,18 +1,4 @@
 import { useState, useEffect } from "react";
-import {
-  Box,
-  Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Autocomplete,
-  Stack,
-  Typography,
-} from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
 import { tagService } from "../services/tags";
 import { useTags } from "../hooks/use-tags";
 import type { Tag } from "../types/budget";
@@ -78,98 +64,114 @@ export function TransactionTags({ transactionId }: TransactionTagsProps) {
 
   return (
     <>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5, alignItems: "center" }}>
+      <div className="flex flex-wrap items-center gap-1">
         {transactionTags.map((tag) => (
-          <Chip
+          <span
             key={tag.id}
-            label={tag.name}
-            size="small"
-            onDelete={() => handleRemoveTag(tag.id)}
-            sx={{
-              bgcolor: tag.color || "#e0e0e0",
-              color: "#000",
+            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs"
+            style={{
+              backgroundColor: tag.color || "#e0e0e0",
+              color: "#000000",
             }}
-          />
+          >
+            {tag.name}
+            <button
+              type="button"
+              onClick={() => handleRemoveTag(tag.id)}
+              className="font-bold leading-none"
+            >
+              ×
+            </button>
+          </span>
         ))}
-        <Chip
-          label="+"
-          size="small"
+        <button
+          type="button"
           onClick={() => setOpen(true)}
-          sx={{ cursor: "pointer" }}
-          icon={<AddIcon fontSize="small" />}
-        />
-      </Box>
+          className="inline-flex items-center rounded-full border border-border px-2 py-1 text-xs"
+        >
+          + Add
+        </button>
+      </div>
 
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Add Tags</DialogTitle>
-        <DialogContent>
-          <Autocomplete
-            freeSolo
-            options={availableTags}
-            getOptionLabel={(option) =>
-              typeof option === "string" ? option : option.name
-            }
-            value={null}
-            inputValue={newTagName}
-            onInputChange={(_, value) => setNewTagName(value)}
-            onChange={(_, value) => {
-              if (value) {
-                handleAddTag(value);
-              }
-            }}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Select or create tag"
+      {open ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-5 shadow-lg">
+            <h3 className="text-lg font-semibold">Add Tags</h3>
+            <div className="mt-4 space-y-2">
+              <label className="text-sm font-medium">Select or create tag</label>
+              <input
+                value={newTagName}
+                onChange={(e) => setNewTagName(e.target.value)}
                 placeholder="Type to search or create..."
                 autoFocus
-                sx={{ mt: 2 }}
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
               />
-            )}
-            renderOption={(props, option) => (
-              <li {...props}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Box
-                    sx={{
-                      width: 12,
-                      height: 12,
-                      borderRadius: "50%",
-                      bgcolor: option.color || "#e0e0e0",
-                    }}
+            </div>
+            <div className="mt-3 max-h-40 space-y-1 overflow-auto rounded-md border border-border p-2">
+              {availableTags.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  onClick={() => handleAddTag(tag)}
+                  disabled={loading}
+                  className="flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm hover:bg-muted disabled:opacity-60"
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: tag.color || "#e0e0e0" }}
                   />
-                  {option.name}
-                </Box>
-              </li>
-            )}
-            disabled={loading}
-          />
-
+                  {tag.name}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={() => newTagName && handleAddTag(newTagName)}
+                disabled={!newTagName || loading}
+                className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-60"
+              >
+                {loading ? "Adding..." : `Create "${newTagName}"`}
+              </button>
+            </div>
           {transactionTags.length > 0 && (
-            <Box sx={{ mt: 3 }}>
-              <Typography variant="caption" color="text.secondary">
-                Current Tags:
-              </Typography>
-              <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: "wrap" }}>
+            <div className="mt-4">
+              <p className="text-xs text-muted-foreground">Current Tags:</p>
+              <div className="mt-2 flex flex-wrap gap-1">
                 {transactionTags.map((tag) => (
-                  <Chip
+                  <span
                     key={tag.id}
-                    label={tag.name}
-                    size="small"
-                    onDelete={() => handleRemoveTag(tag.id)}
-                    sx={{
-                      bgcolor: tag.color || "#e0e0e0",
-                      color: "#000",
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs"
+                    style={{
+                      backgroundColor: tag.color || "#e0e0e0",
+                      color: "#000000",
                     }}
-                  />
+                  >
+                    {tag.name}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTag(tag.id)}
+                      className="font-bold leading-none"
+                    >
+                      ×
+                    </button>
+                  </span>
                 ))}
-              </Stack>
-            </Box>
+              </div>
+            </div>
           )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpen(false)}>Done</Button>
-        </DialogActions>
-      </Dialog>
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-md border border-border px-3 py-2 text-sm"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }

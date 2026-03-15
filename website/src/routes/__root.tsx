@@ -1,15 +1,14 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
-import { Box } from "@mui/material";
 import Navigation from "../components/navigation";
 
 export const Route = createRootRoute({
   component: () => (
-    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navigation />
-      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+      <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">
         <Outlet />
-      </Box>
-    </Box>
+      </main>
+    </div>
   ),
 });
 

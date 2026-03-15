@@ -1,16 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Box,
-  LinearProgress,
-  CircularProgress,
-  Alert,
-} from "@mui/material";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import { useAnalytics } from "../hooks/use-analytics";
 
 export const Route = createFileRoute("/trends")({
@@ -22,21 +10,15 @@ function TrendsPage() {
 
   if (loading) {
     return (
-      <Container maxWidth="lg">
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress />
-        </Box>
-      </Container>
+      <div className="py-8 text-center text-muted-foreground">Loading analytics...</div>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg">
-        <Alert severity="error" sx={{ mt: 2 }}>
-          Failed to load analytics: {error.message}
-        </Alert>
-      </Container>
+      <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        Failed to load analytics: {error.message}
+      </div>
     );
   }
 
@@ -48,165 +30,104 @@ function TrendsPage() {
     : 0;
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom>
-        Spending Trends
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
-        Analyze your spending patterns and budget performance
-      </Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-4">
+      <div>
+        <h2 className="text-3xl font-bold">Spending Trends</h2>
+        <p className="mt-1 text-muted-foreground">Analyze your spending patterns and budget performance</p>
+      </div>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" }, gap: 3, mb: 4 }}>
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              This Month
-            </Typography>
-            <Box sx={{ mb: 2 }}>
-              <Typography variant="body2" color="text.secondary">
-                Income
-              </Typography>
-              <Typography variant="h4" color="success.main" fontWeight="bold">
-                ${currentMonth.income.toFixed(2)}
-              </Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2" color="text.secondary">
-                Expenses
-              </Typography>
-              <Typography variant="h4" color="error.main" fontWeight="bold">
-                ${currentMonth.expenses.toFixed(2)}
-              </Typography>
-            </Box>
-            <Box sx={{ mt: 2, display: "flex", alignItems: "center", gap: 1 }}>
-              {expenseChange > 0 ? (
-                <TrendingUpIcon color="error" />
-              ) : (
-                <TrendingDownIcon color="success" />
-              )}
-              <Typography
-                variant="body2"
-                color={expenseChange > 0 ? "error" : "success.main"}
-              >
-                {Math.abs(expenseChange).toFixed(1)}% vs last month
-              </Typography>
-            </Box>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h3 className="font-semibold">This Month</h3>
+          <div className="mt-3">
+            <p className="text-sm text-muted-foreground">Income</p>
+            <p className="text-3xl font-bold text-emerald-600">${currentMonth.income.toFixed(2)}</p>
+          </div>
+          <div className="mt-2">
+            <p className="text-sm text-muted-foreground">Expenses</p>
+            <p className="text-3xl font-bold text-red-600">${currentMonth.expenses.toFixed(2)}</p>
+          </div>
+          <p className={`mt-2 text-sm ${expenseChange > 0 ? "text-red-600" : "text-emerald-600"}`}>
+            {expenseChange > 0 ? "📈" : "📉"} {Math.abs(expenseChange).toFixed(1)}% vs last month
+          </p>
+        </section>
 
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Savings Rate
-            </Typography>
-            <Typography variant="h4" color="primary" fontWeight="bold">
-              {currentMonth && currentMonth.income > 0
-                ? (((currentMonth.income - currentMonth.expenses) / currentMonth.income) * 100).toFixed(1)
-                : 0}
-              %
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              You saved ${currentMonth ? (currentMonth.income - currentMonth.expenses).toFixed(2) : "0.00"} this month
-            </Typography>
-          </CardContent>
-        </Card>
-      </Box>
+        <section className="rounded-lg border border-border bg-card p-4">
+          <h3 className="font-semibold">Savings Rate</h3>
+          <p className="mt-2 text-3xl font-bold text-primary">
+            {currentMonth && currentMonth.income > 0
+              ? (((currentMonth.income - currentMonth.expenses) / currentMonth.income) * 100).toFixed(1)
+              : 0}
+            %
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            You saved $
+            {currentMonth ? (currentMonth.income - currentMonth.expenses).toFixed(2) : "0.00"} this month
+          </p>
+        </section>
+      </div>
 
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Budget vs Actual Spending
-          </Typography>
-          <Box sx={{ mt: 3 }}>
+      <section className="rounded-lg border border-border bg-card p-4">
+        <h3 className="font-semibold">Budget vs Actual Spending</h3>
+        <div className="mt-3 space-y-3">
             {categorySpending.map((item) => {
               const percentage = item.allocated > 0 ? (item.spent / item.allocated) * 100 : 0;
               const isOverBudget = percentage > 100;
 
               return (
-                <Box key={item.category_id} sx={{ mb: 3 }}>
-                  <Box sx={{ display: "flex", justifyContent: "space-between", mb: 1 }}>
-                    <Typography variant="body1" fontWeight="medium">
-                      {item.category_name}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      color={isOverBudget ? "error" : "text.secondary"}
-                    >
+                <div key={item.category_id}>
+                  <div className="mb-1 flex justify-between text-sm">
+                    <span className="font-medium">{item.category_name}</span>
+                    <span className={isOverBudget ? "text-red-600" : "text-muted-foreground"}>
                       ${item.spent.toFixed(2)} / ${item.allocated.toFixed(2)}
                       {isOverBudget && " (Over budget!)"}
-                    </Typography>
-                  </Box>
-                  <LinearProgress
-                    variant="determinate"
-                    value={Math.min(percentage, 100)}
-                    color={isOverBudget ? "error" : percentage > 80 ? "warning" : "success"}
-                    sx={{ height: 8, borderRadius: 1 }}
-                  />
-                  <Typography variant="caption" color="text.secondary">
-                    {percentage.toFixed(0)}% used
-                  </Typography>
-                </Box>
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-muted">
+                    <div
+                      className={`h-2 rounded-full ${
+                        isOverBudget ? "bg-red-500" : percentage > 80 ? "bg-amber-500" : "bg-emerald-500"
+                      }`}
+                      style={{ width: `${Math.min(percentage, 100)}%` }}
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">{percentage.toFixed(0)}% used</p>
+                </div>
               );
             })}
-          </Box>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card sx={{ mt: 3 }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Monthly History
-          </Typography>
-          <Box sx={{ mt: 2 }}>
+      <section className="rounded-lg border border-border bg-card p-4">
+        <h3 className="font-semibold">Monthly History</h3>
+        <div className="mt-2">
             {monthlyTrends.map((month) => (
-              <Box
+              <div
                 key={month.month}
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  py: 2,
-                  borderBottom: "1px solid",
-                  borderColor: "divider",
-                  "&:last-child": { borderBottom: "none" },
-                }}
+                className="flex flex-col justify-between gap-2 border-b border-border py-3 last:border-b-0 md:flex-row md:items-center"
               >
-                <Typography variant="body1">{month.month}</Typography>
-                <Box sx={{ display: "flex", gap: 4 }}>
-                  <Box>
-                    <Typography variant="body2" color="text.secondary">
-                      Income
-                    </Typography>
-                    <Typography variant="body1" color="success.main" fontWeight="medium">
-                      ${month.income.toFixed(2)}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="body2" color="text.secondary">
-                      Expenses
-                    </Typography>
-                    <Typography variant="body1" color="error.main" fontWeight="medium">
-                      ${month.expenses.toFixed(2)}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="body2" color="text.secondary">
-                      Net
-                    </Typography>
-                    <Typography
-                      variant="body1"
-                      color={month.income - month.expenses >= 0 ? "success.main" : "error.main"}
-                      fontWeight="medium"
-                    >
+                <p>{month.month}</p>
+                <div className="flex gap-6 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Income</p>
+                    <p className="font-medium text-emerald-600">${month.income.toFixed(2)}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Expenses</p>
+                    <p className="font-medium text-red-600">${month.expenses.toFixed(2)}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Net</p>
+                    <p className={`font-medium ${month.income - month.expenses >= 0 ? "text-emerald-600" : "text-red-600"}`}>
                       ${(month.income - month.expenses).toFixed(2)}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
+                    </p>
+                  </div>
+                </div>
+              </div>
             ))}
-          </Box>
-        </CardContent>
-      </Card>
-    </Container>
+        </div>
+      </section>
+    </div>
   );
 }
 

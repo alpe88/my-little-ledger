@@ -1,16 +1,7 @@
-import { useColorScheme } from "@mui/material/styles";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
-import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
+import { useLedgerTheme } from "./theme-provider";
 
 export default function ColorModeSelect() {
-  const { mode, setMode } = useColorScheme();
-
-  if (!mode) {
-    return null;
-  }
+  const { mode, setMode } = useLedgerTheme();
 
   const handleToggle = () => {
     if (mode === "light") {
@@ -25,11 +16,11 @@ export default function ColorModeSelect() {
   const getIcon = () => {
     switch (mode) {
       case "light":
-        return <LightModeIcon />;
+        return "☀";
       case "dark":
-        return <DarkModeIcon />;
+        return "🌙";
       default:
-        return <SettingsBrightnessIcon />;
+        return "🖥";
     }
   };
 
@@ -45,11 +36,14 @@ export default function ColorModeSelect() {
   };
 
   return (
-    <Tooltip title={getLabel()}>
-      <IconButton onClick={handleToggle} color="inherit">
-        {getIcon()}
-      </IconButton>
-    </Tooltip>
+    <button
+      type="button"
+      onClick={handleToggle}
+      title={getLabel()}
+      className="rounded-md border border-white/30 bg-white/10 px-3 py-1 text-sm text-white transition hover:bg-white/20"
+    >
+      {getIcon()}
+    </button>
   );
 }
 

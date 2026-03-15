@@ -1,17 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  CardActionArea,
-  Box,
-  CircularProgress,
-} from "@mui/material";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
-import UploadFileIcon from "@mui/icons-material/UploadFile";
-import CategoryIcon from "@mui/icons-material/Category";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import { useAnalytics } from "../hooks/use-analytics";
 import { useTransactions } from "../hooks/use-transactions";
 import { useState, useEffect } from "react";
@@ -45,156 +32,109 @@ function Dashboard() {
       description: loading
         ? "Loading..."
         : `${categorySpending.length} categories · $${totalAllocated.toFixed(2)} allocated`,
-      icon: <AccountBalanceWalletIcon sx={{ fontSize: 48 }} />,
+      icon: "💰",
       path: "/budget",
-      color: "#1976d2",
+      color: "text-blue-600",
     },
     {
       title: "Import Transactions",
       description: "Upload CSV files from your bank accounts",
-      icon: <UploadFileIcon sx={{ fontSize: 48 }} />,
+      icon: "📤",
       path: "/import",
-      color: "#388e3c",
+      color: "text-emerald-600",
     },
     {
       title: "View Transactions",
       description: loading
         ? "Loading..."
         : `${transactions.length} transactions · Review & categorize`,
-      icon: <CategoryIcon sx={{ fontSize: 48 }} />,
+      icon: "🧾",
       path: "/transactions",
-      color: "#f57c00",
+      color: "text-amber-600",
     },
     {
       title: "Spending Trends",
       description: loading
         ? "Loading..."
         : `$${totalSpent.toFixed(2)} spent of $${totalAllocated.toFixed(2)}`,
-      icon: <TrendingUpIcon sx={{ fontSize: 48 }} />,
+      icon: "📈",
       path: "/trends",
-      color: "#7b1fa2",
+      color: "text-violet-600",
     },
   ];
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h3" component="h1" gutterBottom sx={{ mb: 2 }}>
-        My Little Ledger
-      </Typography>
-      <Typography variant="h6" color="text.secondary" paragraph>
-        Your personal budgeting assistant
-      </Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-6">
+      <div>
+        <h2 className="text-3xl font-bold">My Little Ledger</h2>
+        <p className="mt-1 text-muted-foreground">Your personal budgeting assistant</p>
+      </div>
 
-      {/* Quick Stats */}
       {loading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-          <CircularProgress />
-        </Box>
+        <div className="py-8 text-center text-muted-foreground">Loading dashboard data...</div>
       ) : (
         <>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(5, 1fr)" },
-              gap: 2,
-              mt: 3,
-              mb: 4,
-            }}
-          >
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="caption" color="text.secondary">
-                  Net Worth
-                </Typography>
-                <Typography variant="h5" color="primary.main" fontWeight="bold">
-                  ${netWorth?.net_worth.toFixed(2) || "0.00"}
-                </Typography>
-              </CardContent>
-            </Card>
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="caption" color="text.secondary">
-                  Total Income (Month)
-                </Typography>
-                <Typography variant="h5" color="success.main" fontWeight="bold">
-                  ${cashFlow?.total_debits.toFixed(2) || "0.00"}
-                </Typography>
-              </CardContent>
-            </Card>
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="caption" color="text.secondary">
-                  Total Expenses (Month)
-                </Typography>
-                <Typography variant="h5" color="error.main" fontWeight="bold">
-                  ${cashFlow?.total_credits.toFixed(2) || "0.00"}
-                </Typography>
-              </CardContent>
-            </Card>
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="caption" color="text.secondary">
-                  Net Flow
-                </Typography>
-                <Typography
-                  variant="h5"
-                  color={
-                    (cashFlow?.total_debits || 0) - (cashFlow?.total_credits || 0) >= 0
-                      ? "success.main"
-                      : "error.main"
-                  }
-                  fontWeight="bold"
-                >
-                  ${(
-                    (cashFlow?.total_debits || 0) - (cashFlow?.total_credits || 0)
-                  ).toFixed(2)}
-                </Typography>
-              </CardContent>
-            </Card>
-            <Card variant="outlined">
-              <CardContent>
-                <Typography variant="caption" color="text.secondary">
-                  Transactions
-                </Typography>
-                <Typography variant="h5" fontWeight="bold">
-                  {transactions.length}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Box>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <StatCard
+              label="Net Worth"
+              value={`$${netWorth?.net_worth.toFixed(2) || "0.00"}`}
+              valueClassName="text-blue-600"
+            />
+            <StatCard
+              label="Total Income (Month)"
+              value={`$${cashFlow?.total_debits.toFixed(2) || "0.00"}`}
+              valueClassName="text-emerald-600"
+            />
+            <StatCard
+              label="Total Expenses (Month)"
+              value={`$${cashFlow?.total_credits.toFixed(2) || "0.00"}`}
+              valueClassName="text-red-600"
+            />
+            <StatCard
+              label="Net Flow"
+              value={`$${((cashFlow?.total_debits || 0) - (cashFlow?.total_credits || 0)).toFixed(2)}`}
+              valueClassName={
+                (cashFlow?.total_debits || 0) - (cashFlow?.total_credits || 0) >= 0
+                  ? "text-emerald-600"
+                  : "text-red-600"
+              }
+            />
+            <StatCard label="Transactions" value={transactions.length.toString()} />
+          </div>
 
-          {/* Main Action Cards */}
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" },
-              gap: 3,
-              mt: 4,
-            }}
-          >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {features.map((feature) => (
-              <Card key={feature.title} sx={{ height: "100%" }}>
-                <CardActionArea
-                  onClick={() => navigate({ to: feature.path })}
-                  sx={{ height: "100%", p: 2 }}
-                >
-                  <CardContent sx={{ textAlign: "center" }}>
-                    <Box sx={{ color: feature.color, mb: 2 }}>
-                      {feature.icon}
-                    </Box>
-                    <Typography variant="h6" component="h2" gutterBottom>
-                      {feature.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {feature.description}
-                    </Typography>
-                  </CardContent>
-                </CardActionArea>
-              </Card>
+              <button
+                key={feature.title}
+                type="button"
+                onClick={() => navigate({ to: feature.path })}
+                className="h-full rounded-lg border border-border bg-card p-5 text-left transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm"
+              >
+                <div className={`mb-3 text-4xl ${feature.color}`}>{feature.icon}</div>
+                <h3 className="text-lg font-semibold">{feature.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{feature.description}</p>
+              </button>
             ))}
-          </Box>
+          </div>
         </>
       )}
-    </Container>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  valueClassName = "",
+}: {
+  label: string;
+  value: string;
+  valueClassName?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={`mt-2 text-2xl font-bold ${valueClassName}`}>{value}</p>
+    </div>
   );
 }

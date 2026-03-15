@@ -1,13 +1,4 @@
 import { useState } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Button,
-  Box,
-} from "@mui/material";
 import type { BudgetCategory } from "../types/budget";
 
 interface AddSubcategoryDialogProps {
@@ -47,39 +38,47 @@ export function AddSubcategoryDialog({
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-      <form onSubmit={handleSubmit}>
-        <DialogTitle>
-          Add Tag to {parentCategory?.name}
-        </DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-            <TextField
-              label="Tag Name"
+    open ? (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+        <form
+          onSubmit={handleSubmit}
+          className="w-full max-w-md rounded-lg border border-border bg-background p-5 shadow-lg"
+        >
+          <h3 className="text-lg font-semibold">Add Tag to {parentCategory?.name}</h3>
+          <div className="mt-4 space-y-2">
+            <label className="text-sm font-medium">Tag Name</label>
+            <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Mortgage, Food, Hotel, etc."
               required
               autoFocus
-              fullWidth
-              helperText="Tags help you see what you spent money on within this category"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
             />
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose} disabled={submitting}>
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={!name || submitting}
-          >
-            {submitting ? "Creating..." : "Create Tag"}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+            <p className="text-xs text-muted-foreground">
+              Tags help you see what you spent money on within this category
+            </p>
+          </div>
+          <div className="mt-5 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={submitting}
+              className="rounded-md border border-border px-3 py-2 text-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={!name || submitting}
+              className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              {submitting ? "Creating..." : "Create Tag"}
+            </button>
+          </div>
+        </form>
+      </div>
+    ) : null
   );
 }
 

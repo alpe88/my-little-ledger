@@ -1,27 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Chip,
-  Select,
-  MenuItem,
-  FormControl,
-  Box,
-  CircularProgress,
-  Alert,
-  Button,
-  IconButton,
-} from "@mui/material";
-import CallSplitIcon from "@mui/icons-material/CallSplit";
 import { useTransactions } from "../hooks/use-transactions";
 import { useCategories } from "../hooks/use-categories";
 import { useSources } from "../hooks/use-sources";
@@ -91,209 +69,159 @@ function TransactionsPage() {
 
   if (txnLoading || catLoading) {
     return (
-      <Container maxWidth="lg">
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress />
-        </Box>
-      </Container>
+      <div className="py-8 text-center text-muted-foreground">Loading transactions...</div>
     );
   }
 
   if (txnError) {
     return (
-      <Container maxWidth="lg">
-        <Alert severity="error" sx={{ mt: 2 }}>
-          Failed to load transactions: {txnError.message}
-        </Alert>
-      </Container>
+      <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        Failed to load transactions: {txnError.message}
+      </div>
     );
   }
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom>
-        Uncategorized Transactions
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
-        Categorize your imported transactions ({uncategorizedTransactions.length} remaining)
-      </Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-4">
+      <div>
+        <h2 className="text-3xl font-bold">Uncategorized Transactions</h2>
+        <p className="mt-1 text-muted-foreground">
+          Categorize your imported transactions ({uncategorizedTransactions.length} remaining)
+        </p>
+      </div>
 
-      <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
-        <Card sx={{ flex: 1 }}>
-          <CardContent>
-            <Typography variant="subtitle2" color="text.secondary">
-              Money In (Debits)
-            </Typography>
-            <Typography variant="h5" color="success.main" fontWeight="bold">
-              +${totalDebits.toFixed(2)}
-            </Typography>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <StatCard label="Money In (Debits)" value={`+$${totalDebits.toFixed(2)}`} valueClass="text-emerald-600" />
+        <StatCard label="Money Out (Credits)" value={`-$${totalCredits.toFixed(2)}`} valueClass="text-red-600" />
+        <StatCard
+          label="Net Flow"
+          value={`${netFlow >= 0 ? "+" : ""}$${netFlow.toFixed(2)}`}
+          valueClass={netFlow >= 0 ? "text-emerald-600" : "text-red-600"}
+        />
+      </div>
 
-        <Card sx={{ flex: 1 }}>
-          <CardContent>
-            <Typography variant="subtitle2" color="text.secondary">
-              Money Out (Credits)
-            </Typography>
-            <Typography variant="h5" color="error.main" fontWeight="bold">
-              -${totalCredits.toFixed(2)}
-            </Typography>
-          </CardContent>
-        </Card>
-
-        <Card sx={{ flex: 1 }}>
-          <CardContent>
-            <Typography variant="subtitle2" color="text.secondary">
-              Net Flow
-            </Typography>
-            <Typography
-              variant="h5"
-              color={netFlow >= 0 ? "success.main" : "error.main"}
-              fontWeight="bold"
-            >
-              {netFlow >= 0 ? "+" : ""}${netFlow.toFixed(2)}
-            </Typography>
-          </CardContent>
-        </Card>
-      </Box>
-
-      <Card>
-        <CardContent>
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Date</TableCell>
-                  <TableCell>Description</TableCell>
-                  <TableCell>Source</TableCell>
-                  <TableCell>Category</TableCell>
-                  <TableCell>Tags</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell>Transfer</TableCell>
-                  <TableCell align="right">Amount</TableCell>
-                  <TableCell align="center">Split</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
+      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+        <table className="min-w-full text-sm">
+          <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2">Date</th>
+              <th className="px-3 py-2">Description</th>
+              <th className="px-3 py-2">Source</th>
+              <th className="px-3 py-2">Category</th>
+              <th className="px-3 py-2">Tags</th>
+              <th className="px-3 py-2">Type</th>
+              <th className="px-3 py-2">Transfer</th>
+              <th className="px-3 py-2 text-right">Amount</th>
+              <th className="px-3 py-2 text-center">Split</th>
+            </tr>
+          </thead>
+          <tbody>
                 {uncategorizedTransactions.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={9} align="center" sx={{ py: 8 }}>
-                      <Typography variant="h6" color="text.secondary">
+                  <tr>
+                    <td colSpan={9} className="px-3 py-8 text-center">
+                      <p className="text-lg font-semibold text-muted-foreground">
                         🎉 All transactions categorized!
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
                         No uncategorized transactions to show
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
+                      </p>
+                    </td>
+                  </tr>
                 ) : (
                   uncategorizedTransactions.map((transaction) => (
-                  <TableRow key={transaction.id} hover>
-                    <TableCell>{transaction.date}</TableCell>
-                    <TableCell>{transaction.description}</TableCell>
-                    <TableCell>
-                      <Chip 
-                        label={sources.find((s) => s.id === transaction.source)?.name || transaction.source || "Unknown"} 
-                        size="small" 
-                        variant="outlined" 
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <FormControl size="small" fullWidth>
-                        <Select
+                    <tr key={transaction.id} className="border-t border-border align-top">
+                      <td className="px-3 py-2">{transaction.date}</td>
+                      <td className="px-3 py-2">{transaction.description}</td>
+                      <td className="px-3 py-2">
+                        <span className="inline-flex rounded-full border border-border px-2 py-1 text-xs">
+                          {sources.find((s) => s.id === transaction.source)?.name ||
+                            transaction.source ||
+                            "Unknown"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <select
                           value={transaction.category_id || ""}
-                          onChange={(e) =>
-                            handleCategoryChange(transaction.id, e.target.value)
-                          }
-                          displayEmpty
+                          onChange={(e) => handleCategoryChange(transaction.id, e.target.value)}
+                          className="w-full min-w-44 rounded-md border border-border bg-background px-2 py-1.5 text-xs"
                         >
-                          <MenuItem value="">
-                            <em>Uncategorized</em>
-                          </MenuItem>
+                          <option value="">Uncategorized</option>
                           {flatCategories.map((cat) => (
-                            <MenuItem 
-                              key={cat.id} 
+                            <option
+                              key={cat.id}
                               value={cat.id}
-                              sx={{ pl: (cat.level || 0) * 4 + 2 }}
                             >
-                              {cat.level && cat.level > 0 && "→ "}
+                              {(cat.level || 0) > 0 ? "→ " : ""}
                               {cat.name}
-                            </MenuItem>
+                            </option>
                           ))}
-                        </Select>
-                      </FormControl>
-                    </TableCell>
-                    <TableCell>
-                      <TransactionTags transactionId={transaction.id} />
-                    </TableCell>
-                    <TableCell>
-                      {(() => {
-                        const source = sources.find((s) => s.id === transaction.source);
-                        const isPayment = transaction.type === "debit" && source?.type === "credit_card";
-                        const label = transaction.type === "debit"
-                          ? (isPayment ? "Payment" : "Income")
-                          : "Expense";
-                        const color = isPayment ? "info" : (transaction.type === "debit" ? "success" : "error");
-                        
-                        return (
-                          <Chip
-                            label={label}
-                            color={color}
-                            size="small"
-                          />
-                        );
-                      })()}
-                    </TableCell>
-                    <TableCell>
+                        </select>
+                      </td>
+                      <td className="px-3 py-2">
+                        <TransactionTags transactionId={transaction.id} />
+                      </td>
+                      <td className="px-3 py-2">
+                        {(() => {
+                          const source = sources.find((s) => s.id === transaction.source);
+                          const isPayment = transaction.type === "debit" && source?.type === "credit_card";
+                          const label = transaction.type === "debit" ? (isPayment ? "Payment" : "Income") : "Expense";
+                          const style = isPayment
+                            ? "border-blue-200 bg-blue-50 text-blue-700"
+                            : transaction.type === "debit"
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-red-200 bg-red-50 text-red-700";
+                          return (
+                            <span className={`inline-flex rounded-full border px-2 py-1 text-xs ${style}`}>
+                              {label}
+                            </span>
+                          );
+                        })()}
+                      </td>
+                      <td className="px-3 py-2">
                       {transaction.transfer_linked_transaction_id ? (
-                        <Chip
-                          label="Linked"
-                          color="warning"
-                          size="small"
-                          variant="outlined"
+                        <span
+                          className="inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-800"
                           title="This transaction is linked as a transfer (excluded from balance calculations)"
-                        />
+                        >
+                          Linked
+                        </span>
                       ) : (
-                        <Typography variant="caption" color="text.secondary">
-                          -
-                        </Typography>
+                        <span className="text-xs text-muted-foreground">-</span>
                       )}
-                    </TableCell>
-                    <TableCell align="right">
+                      </td>
+                      <td className="px-3 py-2 text-right">
                       {(() => {
                         const source = sources.find((s) => s.id === transaction.source);
                         const isPayment = transaction.type === "debit" && source?.type === "credit_card";
-                        const color = isPayment ? "info.main" : (transaction.type === "debit" ? "success.main" : "error.main");
-                        
+                        const color = isPayment
+                          ? "text-blue-600"
+                          : transaction.type === "debit"
+                            ? "text-emerald-600"
+                            : "text-red-600";
+
                         return (
-                          <Typography
-                            fontWeight="bold"
-                            color={color}
-                          >
+                          <span className={`font-bold ${color}`}>
                             {transaction.type === "debit" ? "+" : "-"}$
                             {Math.abs(transaction.amount).toFixed(2)}
-                          </Typography>
+                          </span>
                         );
                       })()}
-                    </TableCell>
-                    <TableCell align="center">
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<CallSplitIcon />}
+                      </td>
+                      <td className="px-3 py-2 text-center">
+                      <button
+                        type="button"
                         onClick={() => handleOpenSplitDialog(transaction)}
+                        className="rounded-md border border-border px-2 py-1 text-xs"
                       >
-                        Split
-                      </Button>
-                    </TableCell>
-                  </TableRow>
+                        ✂ Split
+                      </button>
+                      </td>
+                    </tr>
                   ))
                 )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </CardContent>
-      </Card>
+          </tbody>
+        </table>
+      </div>
 
       <SplitTransactionDialog
         open={splitDialogOpen}
@@ -302,7 +230,24 @@ function TransactionsPage() {
         onClose={handleCloseSplitDialog}
         onSave={handleSaveSplits}
       />
-    </Container>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  valueClass,
+}: {
+  label: string;
+  value: string;
+  valueClass?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={`mt-2 text-2xl font-bold ${valueClass || ""}`}>{value}</p>
+    </div>
   );
 }
 

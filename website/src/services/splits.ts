@@ -1,31 +1,24 @@
-import { fetchAPI } from "./api";
+import { api } from "./api";
 import type { TransactionSplit, CreateSplitsRequest } from "../types/split";
 
 export async function getSplitsForTransaction(
   transactionId: string
 ): Promise<TransactionSplit[]> {
-  return fetchAPI(`/api/transactions/${transactionId}/splits`);
+  return api.get(`/transactions/${transactionId}/splits`);
 }
 
 export async function createSplits(
   transactionId: string,
   request: CreateSplitsRequest
 ): Promise<TransactionSplit[]> {
-  return fetchAPI(`/api/transactions/${transactionId}/splits`, {
-    method: "POST",
-    body: JSON.stringify(request),
-  });
+  return api.post(`/transactions/${transactionId}/splits`, request);
 }
 
 export async function deleteSplits(transactionId: string): Promise<void> {
-  await fetchAPI(`/api/transactions/${transactionId}/splits`, {
-    method: "DELETE",
-  });
+  await api.delete(`/transactions/${transactionId}/splits`);
 }
 
 export async function deleteSplit(splitId: string): Promise<void> {
-  await fetchAPI(`/api/splits/${splitId}`, {
-    method: "DELETE",
-  });
+  await api.delete(`/splits/${splitId}`);
 }
 

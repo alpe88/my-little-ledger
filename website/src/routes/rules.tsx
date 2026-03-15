@@ -1,35 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Button,
-  Box,
-  Alert,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Chip,
-  CircularProgress,
-} from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import DeleteIcon from "@mui/icons-material/Delete";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import { useRules } from "../hooks/use-rules";
 import { useCategories } from "../hooks/use-categories";
 import { useSources } from "../hooks/use-sources";
@@ -120,216 +90,226 @@ function RulesPage() {
 
   if (loading) {
     return (
-      <Container maxWidth="lg">
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress />
-        </Box>
-      </Container>
+      <div className="py-8 text-center text-muted-foreground">Loading rules...</div>
     );
   }
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom>
-        Transaction Rules
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
-        Automatically categorize transactions based on description patterns
-      </Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-4">
+      <div>
+        <h2 className="text-3xl font-bold">Transaction Rules</h2>
+        <p className="mt-1 text-muted-foreground">
+          Automatically categorize transactions based on description patterns
+        </p>
+      </div>
 
-      <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
+      <div className="flex gap-2">
+        <button
+          type="button"
           onClick={() => setShowDialog(true)}
+          className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
         >
-          New Rule
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={applying ? <CircularProgress size={20} /> : <PlayArrowIcon />}
+          + New Rule
+        </button>
+        <button
+          type="button"
           onClick={handleApplyRules}
           disabled={applying || rules.length === 0}
+          className="rounded-md border border-border px-3 py-2 text-sm disabled:opacity-60"
         >
-          {applying ? "Applying..." : "Apply Rules to Uncategorized"}
-        </Button>
-      </Box>
+          {applying ? "Applying..." : "▶ Apply Rules to Uncategorized"}
+        </button>
+      </div>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError(null)}>
+        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
-        </Alert>
+        </div>
       )}
 
       {applyResult && (
-        <Alert severity="success" sx={{ mb: 3 }} onClose={() => setApplyResult(null)}>
+        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
           {applyResult}
-        </Alert>
+        </div>
       )}
 
-      <Card>
-        <CardContent>
+      <section className="rounded-lg border border-border bg-card p-4">
           {rules.length === 0 ? (
-            <Box sx={{ textAlign: "center", py: 4 }}>
-              <Typography variant="h6" color="text.secondary" gutterBottom>
-                No rules yet
-              </Typography>
-              <Typography variant="body2" color="text.secondary" paragraph>
+            <div className="py-6 text-center">
+              <p className="text-lg font-semibold text-muted-foreground">No rules yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Create your first rule to automatically categorize transactions
-              </Typography>
-              <Button
-                variant="contained"
-                startIcon={<AddIcon />}
+              </p>
+              <button
+                type="button"
                 onClick={() => setShowDialog(true)}
+                className="mt-3 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
               >
                 Create Rule
-              </Button>
-            </Box>
+              </button>
+            </div>
           ) : (
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Pattern</TableCell>
-                    <TableCell>Match Type</TableCell>
-                    <TableCell>Category</TableCell>
-                    <TableCell>Source</TableCell>
-                    <TableCell>Priority</TableCell>
-                    <TableCell align="right">Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-2">Pattern</th>
+                    <th className="px-3 py-2">Match Type</th>
+                    <th className="px-3 py-2">Category</th>
+                    <th className="px-3 py-2">Source</th>
+                    <th className="px-3 py-2">Priority</th>
+                    <th className="px-3 py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
                   {rules.map((rule) => (
-                    <TableRow key={rule.id} hover>
-                      <TableCell>
-                        <Chip label={rule.pattern} variant="outlined" />
-                      </TableCell>
-                      <TableCell>{getMatchTypeLabel(rule.match_type)}</TableCell>
-                      <TableCell>
-                        <Chip label={rule.category_name || rule.category_id} size="small" />
-                      </TableCell>
-                      <TableCell>
+                    <tr key={rule.id} className="border-t border-border">
+                      <td className="px-3 py-2">
+                        <span className="rounded-full border border-border px-2 py-1 text-xs">
+                          {rule.pattern}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2">{getMatchTypeLabel(rule.match_type)}</td>
+                      <td className="px-3 py-2">
+                        <span className="rounded-full border border-border px-2 py-1 text-xs">
+                          {rule.category_name || rule.category_id}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2">
                         {rule.source_name ? (
-                          <Chip label={rule.source_name} size="small" variant="outlined" />
+                          <span className="rounded-full border border-border px-2 py-1 text-xs">
+                            {rule.source_name}
+                          </span>
                         ) : (
-                          <Typography variant="body2" color="text.secondary">
-                            All sources
-                          </Typography>
+                          <span className="text-muted-foreground">All sources</span>
                         )}
-                      </TableCell>
-                      <TableCell>{rule.priority}</TableCell>
-                      <TableCell align="right">
-                        <IconButton
-                          size="small"
+                      </td>
+                      <td className="px-3 py-2">{rule.priority}</td>
+                      <td className="px-3 py-2 text-right">
+                        <button
+                          type="button"
                           onClick={() => handleDeleteRule(rule.id)}
-                          color="error"
+                          className="rounded-md border border-red-300 px-2 py-1 text-xs text-red-600"
                         >
-                          <DeleteIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                </tbody>
+              </table>
+            </div>
           )}
-        </CardContent>
-      </Card>
+      </section>
 
-      {/* Create Rule Dialog */}
-      <Dialog open={showDialog} onClose={() => setShowDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Create New Rule</DialogTitle>
-        <DialogContent>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-            <TextField
-              label="Pattern"
-              value={newRule.pattern}
-              onChange={(e) => setNewRule({ ...newRule, pattern: e.target.value })}
-              placeholder="e.g., TRADER JOE"
-              fullWidth
-              helperText="The text to match in transaction descriptions (case-insensitive)"
-            />
+      {showDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-5 shadow-lg">
+            <h3 className="text-lg font-semibold">Create New Rule</h3>
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="text-sm font-medium">Pattern</label>
+                <input
+                  value={newRule.pattern}
+                  onChange={(e) => setNewRule({ ...newRule, pattern: e.target.value })}
+                  placeholder="e.g., TRADER JOE"
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  The text to match in transaction descriptions (case-insensitive)
+                </p>
+              </div>
 
-            <FormControl fullWidth>
-              <InputLabel>Match Type</InputLabel>
-              <Select
-                value={newRule.match_type}
-                onChange={(e) =>
-                  setNewRule({
-                    ...newRule,
-                    match_type: e.target.value as "contains" | "starts_with" | "exact",
-                  })
-                }
-                label="Match Type"
-              >
-                <MenuItem value="contains">Contains</MenuItem>
-                <MenuItem value="starts_with">Starts With</MenuItem>
-                <MenuItem value="exact">Exact Match</MenuItem>
-              </Select>
-            </FormControl>
+              <div>
+                <label className="text-sm font-medium">Match Type</label>
+                <select
+                  value={newRule.match_type}
+                  onChange={(e) =>
+                    setNewRule({
+                      ...newRule,
+                      match_type: e.target.value as "contains" | "starts_with" | "exact",
+                    })
+                  }
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                >
+                  <option value="contains">Contains</option>
+                  <option value="starts_with">Starts With</option>
+                  <option value="exact">Exact Match</option>
+                </select>
+              </div>
 
-            <FormControl fullWidth>
-              <InputLabel>Category</InputLabel>
-              <Select
-                value={newRule.category_id}
-                onChange={(e) => setNewRule({ ...newRule, category_id: e.target.value })}
-                label="Category"
-              >
+              <div>
+                <label className="text-sm font-medium">Category</label>
+                <select
+                  value={newRule.category_id}
+                  onChange={(e) => setNewRule({ ...newRule, category_id: e.target.value })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                >
+                  <option value="" disabled>
+                    Select category
+                  </option>
                 {flatCategories.map((cat) => (
-                  <MenuItem
+                  <option
                     key={cat.id}
                     value={cat.id}
-                    sx={{ pl: (cat.level || 0) * 4 + 2 }}
                   >
-                    {cat.level && cat.level > 0 && "→ "}
+                    {(cat.level || 0) > 0 ? "→ " : ""}
                     {cat.name}
-                  </MenuItem>
+                  </option>
                 ))}
-              </Select>
-            </FormControl>
+                </select>
+              </div>
 
-            <FormControl fullWidth>
-              <InputLabel>Source (Optional)</InputLabel>
-              <Select
-                value={newRule.source_id}
-                onChange={(e) => setNewRule({ ...newRule, source_id: e.target.value })}
-                label="Source (Optional)"
-              >
-                <MenuItem value="">
-                  <em>All sources</em>
-                </MenuItem>
+              <div>
+                <label className="text-sm font-medium">Source (Optional)</label>
+                <select
+                  value={newRule.source_id}
+                  onChange={(e) => setNewRule({ ...newRule, source_id: e.target.value })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                >
+                  <option value="">All sources</option>
                 {sources.map((source) => (
-                  <MenuItem key={source.id} value={source.id}>
+                  <option key={source.id} value={source.id}>
                     {source.name}
-                  </MenuItem>
+                  </option>
                 ))}
-              </Select>
-            </FormControl>
+                </select>
+              </div>
 
-            <TextField
-              label="Priority"
-              type="number"
-              value={newRule.priority}
-              onChange={(e) =>
-                setNewRule({ ...newRule, priority: parseInt(e.target.value) || 0 })
-              }
-              fullWidth
-              helperText="Higher priority rules are checked first (default: 0)"
-            />
-          </Box>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowDialog(false)}>Cancel</Button>
-          <Button
-            onClick={handleCreateRule}
-            variant="contained"
-            disabled={!newRule.pattern || !newRule.category_id}
-          >
-            Create Rule
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
+              <div>
+                <label className="text-sm font-medium">Priority</label>
+                <input
+                  type="number"
+                  value={newRule.priority}
+                  onChange={(e) => setNewRule({ ...newRule, priority: parseInt(e.target.value, 10) || 0 })}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Higher priority rules are checked first (default: 0)
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowDialog(false)}
+                className="rounded-md border border-border px-3 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleCreateRule}
+                disabled={!newRule.pattern || !newRule.category_id}
+                className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+              >
+                Create Rule
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

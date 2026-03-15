@@ -1,26 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Box,
-  Alert,
-  CircularProgress,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Chip,
-  LinearProgress,
-} from "@mui/material";
-import WarningIcon from "@mui/icons-material/Warning";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import TrendingDownIcon from "@mui/icons-material/TrendingDown";
 import { useCreditHealth } from "../hooks/use-credit-health";
 
 export const Route = createFileRoute("/credit-health")({
@@ -40,276 +19,205 @@ function CreditHealthPage() {
 
   if (loading) {
     return (
-      <Container maxWidth="lg">
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress />
-        </Box>
-      </Container>
+      <div className="py-8 text-center text-muted-foreground">Loading credit health...</div>
     );
   }
 
   if (error) {
     return (
-      <Container maxWidth="lg">
-        <Alert severity="error" sx={{ mt: 2 }}>
-          {error}
-        </Alert>
-      </Container>
+      <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
     );
   }
 
   const getHealthStatus = (paidInFull: boolean, netChange: number) => {
     if (paidInFull) {
-      return { color: "success", icon: <CheckCircleIcon />, label: "Paid in Full" };
+      return { color: "emerald", icon: "✅", label: "Paid in Full" };
     }
     if (netChange > 0) {
       return {
-        color: "error",
-        icon: <TrendingUpIcon />,
+        color: "red",
+        icon: "📈",
         label: "Accumulating Debt",
       };
     }
-    return { color: "warning", icon: <WarningIcon />, label: "Partial Payment" };
+    return { color: "amber", icon: "⚠️", label: "Partial Payment" };
   };
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom>
-        Credit Card Health
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
-        Track payments vs charges for the current month
-      </Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-4">
+      <div>
+        <h2 className="text-3xl font-bold">Credit Card Health</h2>
+        <p className="mt-1 text-muted-foreground">Track payments vs charges for the current month</p>
+      </div>
 
-      {/* Overall Summary */}
       {summary && (
-        <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
-          <Card sx={{ flex: 1 }}>
-            <CardContent>
-              <Typography variant="subtitle2" color="text.secondary">
-                Total Charges
-              </Typography>
-              <Typography variant="h5" color="error.main" fontWeight="bold">
-                ${summary.total_charges.toFixed(2)}
-              </Typography>
-            </CardContent>
-          </Card>
-
-          <Card sx={{ flex: 1 }}>
-            <CardContent>
-              <Typography variant="subtitle2" color="text.secondary">
-                Total Payments
-              </Typography>
-              <Typography variant="h5" color="success.main" fontWeight="bold">
-                ${summary.total_payments.toFixed(2)}
-              </Typography>
-            </CardContent>
-          </Card>
-
-          <Card sx={{ flex: 1 }}>
-            <CardContent>
-              <Typography variant="subtitle2" color="text.secondary">
-                Net Debt Change
-              </Typography>
-              <Typography
-                variant="h5"
-                color={summary.net_debt > 0 ? "error.main" : "success.main"}
-                fontWeight="bold"
-              >
-                {summary.net_debt > 0 ? "+" : ""}${summary.net_debt.toFixed(2)}
-              </Typography>
-            </CardContent>
-          </Card>
-
-          <Card sx={{ flex: 1 }}>
-            <CardContent>
-              <Typography variant="subtitle2" color="text.secondary">
-                Interest & Fees
-              </Typography>
-              <Typography variant="h5" color="error.main" fontWeight="bold">
-                ${summary.total_interest.toFixed(2)}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Box>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+          <StatCard label="Total Charges" value={`$${summary.total_charges.toFixed(2)}`} valueClass="text-red-600" />
+          <StatCard label="Total Payments" value={`$${summary.total_payments.toFixed(2)}`} valueClass="text-emerald-600" />
+          <StatCard
+            label="Net Debt Change"
+            value={`${summary.net_debt > 0 ? "+" : ""}$${summary.net_debt.toFixed(2)}`}
+            valueClass={summary.net_debt > 0 ? "text-red-600" : "text-emerald-600"}
+          />
+          <StatCard label="Interest & Fees" value={`$${summary.total_interest.toFixed(2)}`} valueClass="text-red-600" />
+        </div>
       )}
 
-      {/* Overall Status Alert */}
       {summary && summary.carrying_balance && (
-        <Alert severity="warning" sx={{ mb: 3 }} icon={<WarningIcon />}>
-          <Typography variant="body1" fontWeight="bold">
-            ⚠️ You're carrying a balance this month
-          </Typography>
-          <Typography variant="body2">
+        <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <p className="font-bold">⚠️ You&apos;re carrying a balance this month</p>
+          <p>
             You've paid ${summary.total_payments.toFixed(2)} of $
             {summary.total_charges.toFixed(2)} charged (
             {summary.payment_rate}%). Outstanding: $
             {summary.net_debt.toFixed(2)}
-          </Typography>
+          </p>
           {summary.total_interest > 0 && (
-            <Typography variant="body2" sx={{ mt: 1 }}>
+            <p className="mt-1">
               Cost of carrying balance: ${summary.total_interest.toFixed(2)} in
               interest this month
-            </Typography>
+            </p>
           )}
-        </Alert>
+        </div>
       )}
 
       {summary && !summary.carrying_balance && summary.total_charges > 0 && (
-        <Alert severity="success" sx={{ mb: 3 }} icon={<CheckCircleIcon />}>
-          <Typography variant="body1" fontWeight="bold">
+        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+          <p className="font-bold">
             🎉 All cards paid in full this month!
-          </Typography>
-          <Typography variant="body2">
+          </p>
+          <p>
             Great job! You paid off ${summary.total_charges.toFixed(2)} in charges.
-          </Typography>
-        </Alert>
+          </p>
+        </div>
       )}
 
-      {/* Per-Card Breakdown */}
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Per-Card Breakdown
-          </Typography>
+      <section className="rounded-lg border border-border bg-card p-4">
+        <h3 className="font-semibold">Per-Card Breakdown</h3>
 
           {health.length === 0 ? (
-            <Box sx={{ textAlign: "center", py: 4 }}>
-              <Typography variant="body1" color="text.secondary">
+            <div className="py-4 text-center text-muted-foreground">
                 No card activity for this month
-              </Typography>
-            </Box>
+            </div>
           ) : (
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Card</TableCell>
-                    <TableCell align="right">Charges</TableCell>
-                    <TableCell align="right">Payments</TableCell>
-                    <TableCell align="right">Interest</TableCell>
-                    <TableCell align="right">Net Change</TableCell>
-                    <TableCell>Payment Rate</TableCell>
-                    <TableCell>Status</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-2">Card</th>
+                    <th className="px-3 py-2 text-right">Charges</th>
+                    <th className="px-3 py-2 text-right">Payments</th>
+                    <th className="px-3 py-2 text-right">Interest</th>
+                    <th className="px-3 py-2 text-right">Net Change</th>
+                    <th className="px-3 py-2">Payment Rate</th>
+                    <th className="px-3 py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
                   {health.map((card) => {
                     const status = getHealthStatus(card.paid_in_full, card.net_change);
                     return (
-                      <TableRow key={card.source} hover>
-                        <TableCell>
-                          <Typography fontWeight="medium">
+                      <tr key={card.source} className="border-t border-border">
+                        <td className="px-3 py-2">
+                          <p className="font-medium">
                             {card.source_name}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
+                          </p>
+                          <p className="text-xs text-muted-foreground">
                             {card.charge_count} charges, {card.payment_count} payments
-                          </Typography>
-                        </TableCell>
-                        <TableCell align="right">
-                          <Typography color="error.main" fontWeight="medium">
-                            ${card.total_charges.toFixed(2)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell align="right">
-                          <Typography color="success.main" fontWeight="medium">
-                            ${card.total_payments.toFixed(2)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell align="right">
+                          </p>
+                        </td>
+                        <td className="px-3 py-2 text-right font-medium text-red-600">${card.total_charges.toFixed(2)}</td>
+                        <td className="px-3 py-2 text-right font-medium text-emerald-600">${card.total_payments.toFixed(2)}</td>
+                        <td className="px-3 py-2 text-right">
                           {card.total_interest > 0 ? (
-                            <Typography color="error.main">
-                              ${card.total_interest.toFixed(2)}
-                            </Typography>
+                            <span className="text-red-600">${card.total_interest.toFixed(2)}</span>
                           ) : (
-                            <Typography color="text.secondary">-</Typography>
+                            <span className="text-muted-foreground">-</span>
                           )}
-                        </TableCell>
-                        <TableCell align="right">
-                          <Typography
-                            fontWeight="bold"
-                            color={card.net_change > 0 ? "error.main" : "success.main"}
-                          >
+                        </td>
+                        <td
+                          className={`px-3 py-2 text-right font-bold ${
+                            card.net_change > 0 ? "text-red-600" : "text-emerald-600"
+                          }`}
+                        >
                             {card.net_change > 0 ? "+" : ""}$
                             {card.net_change.toFixed(2)}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <Box sx={{ width: "100%", minWidth: 100 }}>
-                            <Box
-                              sx={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                mb: 0.5,
-                              }}
-                            >
-                              <Typography variant="caption">
-                                {card.payment_rate}%
-                              </Typography>
-                            </Box>
-                            <LinearProgress
-                              variant="determinate"
-                              value={Math.min(parseFloat(card.payment_rate), 100)}
-                              color={
-                                parseFloat(card.payment_rate) >= 100
-                                  ? "success"
-                                  : parseFloat(card.payment_rate) >= 50
-                                  ? "warning"
-                                  : "error"
-                              }
-                            />
-                          </Box>
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            icon={status.icon}
-                            label={status.label}
-                            color={status.color as any}
-                            size="small"
-                          />
-                        </TableCell>
-                      </TableRow>
+                        </td>
+                        <td className="px-3 py-2">
+                          <div className="min-w-28">
+                            <p className="mb-1 text-xs">{card.payment_rate}%</p>
+                            <div className="h-2 w-full rounded-full bg-muted">
+                              <div
+                                className={`h-2 rounded-full ${
+                                  parseFloat(card.payment_rate) >= 100
+                                    ? "bg-emerald-500"
+                                    : parseFloat(card.payment_rate) >= 50
+                                      ? "bg-amber-500"
+                                      : "bg-red-500"
+                                }`}
+                                style={{ width: `${Math.min(parseFloat(card.payment_rate), 100)}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`inline-flex rounded-full border px-2 py-1 text-xs ${
+                              status.color === "emerald"
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                : status.color === "red"
+                                  ? "border-red-200 bg-red-50 text-red-700"
+                                  : "border-amber-200 bg-amber-50 text-amber-800"
+                            }`}
+                          >
+                            {status.icon} {status.label}
+                          </span>
+                        </td>
+                      </tr>
                     );
                   })}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                </tbody>
+              </table>
+            </div>
           )}
-        </CardContent>
-      </Card>
+      </section>
 
-      {/* Tips Box */}
-      <Card sx={{ mt: 3, bgcolor: "info.light" }}>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            💡 Tips
-          </Typography>
-          <ul style={{ marginLeft: 16 }}>
+      <section className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+        <h3 className="font-semibold text-blue-900">💡 Tips</h3>
+        <ul className="ml-5 mt-2 space-y-1 text-sm text-blue-900">
             <li>
-              <Typography variant="body2">
-                Pay in full each month to avoid interest charges
-              </Typography>
+              Pay in full each month to avoid interest charges
             </li>
             <li>
-              <Typography variant="body2">
-                Set up auto-pay for at least the minimum payment
-              </Typography>
+              Set up auto-pay for at least the minimum payment
             </li>
             <li>
-              <Typography variant="body2">
-                Track "Interest & Fees" - that's money you're losing to debt
-              </Typography>
+              Track "Interest &amp; Fees" - that&apos;s money you&apos;re losing to debt
             </li>
             <li>
-              <Typography variant="body2">
-                Use transaction rules to auto-categorize payments: "PAYMENT THANK YOU"
-                → Credit Card Payment
-              </Typography>
+              Use transaction rules to auto-categorize payments: "PAYMENT THANK YOU" → Credit Card
+              Payment
             </li>
           </ul>
-        </CardContent>
-      </Card>
-    </Container>
+      </section>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  valueClass,
+}: {
+  label: string;
+  value: string;
+  valueClass?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={`mt-2 text-2xl font-bold ${valueClass || ""}`}>{value}</p>
+    </div>
   );
 }
 

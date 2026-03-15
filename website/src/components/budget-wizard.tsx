@@ -1,17 +1,4 @@
 import { useState } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Box,
-  Typography,
-  TextField,
-  Card,
-  CardContent,
-  LinearProgress,
-} from "@mui/material";
 import type { BudgetCategory } from "../types/budget";
 
 interface BudgetWizardProps {
@@ -121,128 +108,104 @@ export function BudgetWizard({
   const isLastStep = currentStep === totalSteps - 1;
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      maxWidth="sm"
-      fullWidth
-      disableEscapeKeyDown
-    >
-      <DialogTitle>
-        Build Your Budget
-        <LinearProgress
-          variant="determinate"
-          value={progress}
-          sx={{ mt: 1 }}
-        />
-      </DialogTitle>
-      <DialogContent dividers>
-        <Card variant="outlined" sx={{ mb: 3 }}>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              {currentStep + 1} of {totalSteps}: {currentQuestion.label}
-            </Typography>
+    open ? (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+        <div className="w-full max-w-xl rounded-lg border border-border bg-background shadow-lg">
+          <div className="border-b border-border p-4">
+            <h3 className="text-lg font-semibold">Build Your Budget</h3>
+            <div className="mt-3 h-2 w-full rounded-full bg-muted">
+              <div className="h-2 rounded-full bg-primary" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
 
-            <Box sx={{ mt: 3 }}>
-              <TextField
-                type="number"
-                value={inputValue}
-                onChange={(e) => handleAmountChange(e.target.value)}
-                onBlur={(e) => commitAmount(currentQuestion.id, e.target.value)}
-                placeholder={currentQuestion.placeholder}
-                size="medium"
-                sx={{ width: 250 }}
-                label="Monthly Budget"
-                InputProps={{
-                  startAdornment: (
-                    <Typography variant="h6" sx={{ mr: 1 }}>
-                      $
-                    </Typography>
-                  ),
-                }}
-                autoFocus
-                onKeyPress={(e) => {
-                  if (e.key === "Enter") {
-                    commitAmount(currentQuestion.id, inputValue);
-                    if (!isLastStep) {
-                      handleNext();
-                    }
-                  }
-                }}
-              />
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>
-                Leave blank or enter 0 to skip
-              </Typography>
-            </Box>
-          </CardContent>
-        </Card>
+          <div className="space-y-4 p-4">
+            <div className="rounded-lg border border-border p-4">
+              <p className="text-lg font-semibold">
+                {currentStep + 1} of {totalSteps}: {currentQuestion.label}
+              </p>
+              <div className="mt-4 space-y-2">
+                <label className="text-sm font-medium">Monthly Budget</label>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-semibold">$</span>
+                  <input
+                    type="number"
+                    value={inputValue}
+                    onChange={(e) => handleAmountChange(e.target.value)}
+                    onBlur={(e) => commitAmount(currentQuestion.id, e.target.value)}
+                    placeholder={currentQuestion.placeholder}
+                    autoFocus
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        commitAmount(currentQuestion.id, inputValue);
+                        if (!isLastStep) handleNext();
+                      }
+                    }}
+                    className="w-48 rounded-md border border-border bg-background px-3 py-2 text-sm"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">Leave blank or enter 0 to skip</p>
+              </div>
+            </div>
 
-        {/* Running Summary */}
-        <Card variant="outlined">
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Budget Summary
-            </Typography>
-            <Box sx={{ mt: 2 }}>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  mb: 1,
-                }}
+            <div className="rounded-lg border border-border p-4">
+              <h4 className="text-base font-semibold">Budget Summary</h4>
+              <div className="mt-3 space-y-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Categories set:</span>
+                  <span className="font-medium">
+                    {categoriesSet} / {totalSteps}
+                  </span>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+                  <span className="text-base font-semibold">Total Monthly Budget:</span>
+                  <span className="text-base font-semibold text-primary">
+                    ${totalBudget.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-border p-4">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={submitting}
+              className="rounded-md border border-border px-3 py-2 text-sm"
+            >
+              Cancel
+            </button>
+            {currentStep > 0 && (
+              <button
+                type="button"
+                onClick={handleBack}
+                disabled={submitting}
+                className="rounded-md border border-border px-3 py-2 text-sm"
               >
-                <Typography variant="body2" color="text.secondary">
-                  Categories set:
-                </Typography>
-                <Typography variant="body1" fontWeight="medium">
-                  {categoriesSet} / {totalSteps}
-                </Typography>
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  mt: 2,
-                  pt: 2,
-                  borderTop: 1,
-                  borderColor: "divider",
-                }}
+                Back
+              </button>
+            )}
+            {!isLastStep ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
               >
-                <Typography variant="h6">Total Monthly Budget:</Typography>
-                <Typography variant="h6" color="primary">
-                  ${totalBudget.toFixed(2)}
-                </Typography>
-              </Box>
-            </Box>
-          </CardContent>
-        </Card>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose} disabled={submitting}>
-          Cancel
-        </Button>
-        {currentStep > 0 && (
-          <Button onClick={handleBack} disabled={submitting}>
-            Back
-          </Button>
-        )}
-        {!isLastStep ? (
-          <Button
-            variant="contained"
-            onClick={handleNext}
-          >
-            Next
-          </Button>
-        ) : (
-          <Button
-            variant="contained"
-            onClick={handleFinish}
-            disabled={submitting || categoriesSet === 0}
-          >
-            {submitting ? "Creating Budget..." : "Complete"}
-          </Button>
-        )}
-      </DialogActions>
-    </Dialog>
+                Next
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleFinish}
+                disabled={submitting || categoriesSet === 0}
+                className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+              >
+                {submitting ? "Creating Budget..." : "Complete"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    ) : null
   );
 }

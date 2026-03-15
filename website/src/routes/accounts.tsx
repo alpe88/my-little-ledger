@@ -1,29 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import {
-  Container,
-  Typography,
-  Card,
-  CardContent,
-  Box,
-  CircularProgress,
-  Alert,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Chip,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-} from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
 import { sourceService } from "../services/sources";
 import { useSources } from "../hooks/use-sources";
 import type { SourceBalance, NetWorth } from "../types/source";
@@ -90,189 +66,170 @@ function AccountsPage() {
 
   if (loading) {
     return (
-      <Container maxWidth="lg">
-        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-          <CircularProgress />
-        </Box>
-      </Container>
+      <div className="py-8 text-center text-muted-foreground">Loading account data...</div>
     );
   }
 
   return (
-    <Container maxWidth="lg">
-      <Typography variant="h4" gutterBottom>
-        Accounts & Balances
-      </Typography>
-      <Typography variant="body1" color="text.secondary" paragraph>
-        Track your account balances and net worth
-      </Typography>
+    <div className="mx-auto w-full max-w-7xl space-y-4">
+      <div>
+        <h2 className="text-3xl font-bold">Accounts &amp; Balances</h2>
+        <p className="mt-1 text-muted-foreground">Track your account balances and net worth</p>
+      </div>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {error}
-        </Alert>
+        </div>
       )}
 
-      {/* Net Worth Summary */}
       {netWorth && (
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
-            gap: 2,
-            mb: 4,
-          }}
-        >
-          <Card variant="outlined">
-            <CardContent>
-              <Typography variant="caption" color="text.secondary">
-                Total Assets
-              </Typography>
-              <Typography variant="h5" color="success.main" fontWeight="bold">
-                ${netWorth.total_assets.toFixed(2)}
-              </Typography>
-            </CardContent>
-          </Card>
-
-          <Card variant="outlined">
-            <CardContent>
-              <Typography variant="caption" color="text.secondary">
-                Total Liabilities
-              </Typography>
-              <Typography variant="h5" color="error.main" fontWeight="bold">
-                ${netWorth.total_liabilities.toFixed(2)}
-              </Typography>
-            </CardContent>
-          </Card>
-
-          <Card variant="outlined" sx={{ bgcolor: "primary.50" }}>
-            <CardContent>
-              <Typography variant="caption" color="text.secondary">
-                Net Worth
-              </Typography>
-              <Typography variant="h5" color="primary.main" fontWeight="bold">
-                ${netWorth.net_worth.toFixed(2)}
-              </Typography>
-            </CardContent>
-          </Card>
-        </Box>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <StatCard label="Total Assets" value={`$${netWorth.total_assets.toFixed(2)}`} valueClass="text-emerald-600" />
+          <StatCard label="Total Liabilities" value={`$${netWorth.total_liabilities.toFixed(2)}`} valueClass="text-red-600" />
+          <StatCard label="Net Worth" value={`$${netWorth.net_worth.toFixed(2)}`} valueClass="text-primary" />
+        </div>
       )}
 
-      {/* Accounts Table */}
-      <Card>
-        <CardContent>
-          <Typography variant="h6" gutterBottom>
-            Account Balances
-          </Typography>
-
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Account</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell align="right">Starting Balance</TableCell>
-                  <TableCell align="right">Transaction Changes</TableCell>
-                  <TableCell align="right">Current Balance</TableCell>
-                  <TableCell align="center">Actions</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
+      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+        <div className="border-b border-border p-4 font-semibold">Account Balances</div>
+        <table className="min-w-full text-sm">
+          <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2">Account</th>
+              <th className="px-3 py-2">Type</th>
+              <th className="px-3 py-2 text-right">Starting Balance</th>
+              <th className="px-3 py-2 text-right">Transaction Changes</th>
+              <th className="px-3 py-2 text-right">Current Balance</th>
+              <th className="px-3 py-2 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
                 {balances.map((account) => (
-                  <TableRow key={account.id} hover>
-                    <TableCell>
-                      <Typography fontWeight="medium">{account.name}</Typography>
-                      <Typography variant="caption" color="text.secondary">
+                  <tr key={account.id} className="border-t border-border">
+                    <td className="px-3 py-2">
+                      <div className="font-medium">{account.name}</div>
+                      <div className="text-xs text-muted-foreground">
                         {account.type.replace("_", " ")}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={account.account_type === "asset" ? "Asset" : "Liability"}
-                        color={account.account_type === "asset" ? "success" : "error"}
-                        size="small"
-                      />
-                    </TableCell>
-                    <TableCell align="right">
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={`inline-flex rounded-full border px-2 py-1 text-xs ${
+                          account.account_type === "asset"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                            : "border-red-200 bg-red-50 text-red-700"
+                        }`}
+                      >
+                        {account.account_type === "asset" ? "Asset" : "Liability"}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-right">
                       ${(account.starting_balance || 0).toFixed(2)}
                       {account.starting_balance_date && (
-                        <Typography variant="caption" display="block" color="text.secondary">
+                        <div className="text-xs text-muted-foreground">
                           as of {account.starting_balance_date}
-                        </Typography>
+                        </div>
                       )}
-                    </TableCell>
-                    <TableCell align="right">
-                      <Typography
-                        color={account.transaction_total >= 0 ? "success.main" : "error.main"}
-                      >
+                    </td>
+                    <td
+                      className={`px-3 py-2 text-right ${
+                        account.transaction_total >= 0 ? "text-emerald-600" : "text-red-600"
+                      }`}
+                    >
                         {account.transaction_total >= 0 ? "+" : ""}$
                         {account.transaction_total.toFixed(2)}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="right">
-                      <Typography fontWeight="bold" fontSize="1.1rem">
+                    </td>
+                    <td className="px-3 py-2 text-right text-base font-bold">
                         ${account.current_balance.toFixed(2)}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="center">
-                      <IconButton
-                        size="small"
+                    </td>
+                    <td className="px-3 py-2 text-center">
+                      <button
+                        type="button"
                         onClick={() => handleOpenEdit(account)}
                         title="Edit starting balance"
+                        className="rounded-md border border-border px-2 py-1 text-xs"
                       >
-                        <EditIcon fontSize="small" />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
                 ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </CardContent>
-      </Card>
+          </tbody>
+        </table>
+      </div>
 
-      {/* Edit Balance Dialog */}
-      <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Edit Starting Balance</DialogTitle>
-        <DialogContent>
+      {editDialogOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-md rounded-lg border border-border bg-background p-5 shadow-lg">
+            <h3 className="text-lg font-semibold">Edit Starting Balance</h3>
           {editingAccount && (
-            <Box sx={{ pt: 2 }}>
-              <Typography variant="subtitle2" gutterBottom>
-                {editingAccount.name}
-              </Typography>
+              <div className="space-y-3 pt-4">
+                <p className="text-sm font-semibold">{editingAccount.name}</p>
 
-              <TextField
-                label="Starting Balance"
-                type="number"
-                fullWidth
-                value={startingBalance}
-                onChange={(e) => setStartingBalance(e.target.value)}
-                sx={{ mb: 2 }}
-                helperText="Your account balance before importing transactions"
-              />
+                <div>
+                  <label className="text-sm font-medium">Starting Balance</label>
+                  <input
+                    type="number"
+                    value={startingBalance}
+                    onChange={(e) => setStartingBalance(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Your account balance before importing transactions
+                  </p>
+                </div>
 
-              <TextField
-                label="Starting Balance Date"
-                type="date"
-                fullWidth
-                value={startingBalanceDate}
-                onChange={(e) => setStartingBalanceDate(e.target.value)}
-                InputLabelProps={{ shrink: true }}
-                helperText="Transactions before this date won't affect the balance"
-              />
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditDialogOpen(false)}>Cancel</Button>
-          <Button onClick={handleSaveBalance} variant="contained">
-            Save
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
+                <div>
+                  <label className="text-sm font-medium">Starting Balance Date</label>
+                  <input
+                    type="date"
+                    value={startingBalanceDate}
+                    onChange={(e) => setStartingBalanceDate(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Transactions before this date won&apos;t affect the balance
+                  </p>
+                </div>
+              </div>
+            )}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditDialogOpen(false)}
+                className="rounded-md border border-border px-3 py-2 text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveBalance}
+                className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-
-
+function StatCard({
+  label,
+  value,
+  valueClass,
+}: {
+  label: string;
+  value: string;
+  valueClass?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={`mt-2 text-2xl font-bold ${valueClass || ""}`}>{value}</p>
+    </div>
+  );
+}
