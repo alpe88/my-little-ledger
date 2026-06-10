@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getErrorMessage } from "../lib/errors";
 import { sourceService } from "../services/sources";
 import type { Source } from "../types/source";
 
@@ -17,8 +18,8 @@ export function useSources() {
       const data = await sourceService.getAll();
       setSources(data);
       setError(null);
-    } catch (err: any) {
-      setError(err.message || "Failed to load sources");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load sources"));
     } finally {
       setLoading(false);
     }
@@ -31,8 +32,8 @@ export function useSources() {
       const newSource = await sourceService.create(source);
       setSources((prev) => [...prev, newSource]);
       return newSource;
-    } catch (err: any) {
-      setError(err.message || "Failed to create source");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to create source"));
       throw err;
     }
   }
@@ -45,8 +46,8 @@ export function useSources() {
       const updated = await sourceService.update(id, updates);
       setSources((prev) => prev.map((s) => (s.id === id ? updated : s)));
       return updated;
-    } catch (err: any) {
-      setError(err.message || "Failed to update source");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to update source"));
       throw err;
     }
   }
@@ -55,8 +56,8 @@ export function useSources() {
     try {
       await sourceService.delete(id);
       setSources((prev) => prev.filter((s) => s.id !== id));
-    } catch (err: any) {
-      setError(err.message || "Failed to delete source");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to delete source"));
       throw err;
     }
   }

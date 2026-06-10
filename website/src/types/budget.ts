@@ -5,8 +5,10 @@ export interface BudgetCategory {
   color?: string;
   parent_id?: string | null;
   is_transfer?: boolean; // True for transfer categories like "Credit Card Payment"
+  exclude_from_budget?: boolean;
   subcategories?: BudgetCategory[];
   level?: number; // 0 = parent, 1+ = child depth
+  created_at?: string;
 }
 
 export interface Transaction {
@@ -18,8 +20,10 @@ export interface Transaction {
   source: string;
   type: "debit" | "credit"; // debit = money in, credit = money out
   transfer_linked_transaction_id?: string | null; // ID of linked transfer transaction
+  notes?: string | null;
   imported?: boolean;
   created_at?: string;
+  updated_at?: string;
 }
 
 export interface Budget {

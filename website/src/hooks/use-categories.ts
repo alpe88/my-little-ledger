@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { categoryService } from "../services/categories";
 import type { BudgetCategory } from "../types/budget";
 import { flattenCategories } from "../types/budget";
@@ -9,7 +9,7 @@ export function useCategories(hierarchical: boolean = true) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  async function loadCategories() {
+  const loadCategories = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -32,11 +32,11 @@ export function useCategories(hierarchical: boolean = true) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [hierarchical]);
 
   useEffect(() => {
     loadCategories();
-  }, []);
+  }, [loadCategories]);
 
   async function createCategory(
     category: Omit<BudgetCategory, "id"> & { id?: string }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
+import { getErrorMessage } from "../lib/errors";
 import { transactionService } from "../services/transactions";
 
 export const Route = createFileRoute("/transfers")({
@@ -47,8 +48,8 @@ function TransfersPage() {
       const data = await transactionService.getTransferCandidates();
       setCandidates(data);
       setError(null);
-    } catch (err: any) {
-      setError(err.message || "Failed to load transfer candidates");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load transfer candidates"));
     } finally {
       setLoading(false);
     }
@@ -63,8 +64,8 @@ function TransfersPage() {
       setLoadingSuggestions((prev) => ({ ...prev, [candidateId]: true }));
       const matches = await transactionService.getSuggestedMatches(candidateId);
       setSuggestions((prev) => ({ ...prev, [candidateId]: matches }));
-    } catch (err: any) {
-      console.error("Failed to load suggestions:", err);
+    } catch (err) {
+      console.error("Failed to load suggestions:", getErrorMessage(err, "Unknown error"));
     } finally {
       setLoadingSuggestions((prev) => ({ ...prev, [candidateId]: false }));
     }
@@ -99,8 +100,8 @@ function TransfersPage() {
       // Clear suggestions cache
       setSuggestions({});
       setExpandedRow(null);
-    } catch (err: any) {
-      setError(err.message || "Failed to link transactions");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to link transactions"));
     } finally {
       setLinking(false);
     }

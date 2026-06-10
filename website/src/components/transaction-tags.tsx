@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { tagService } from "../services/tags";
 import { useTags } from "../hooks/use-tags";
 import type { Tag } from "../types/budget";
@@ -14,18 +14,18 @@ export function TransactionTags({ transactionId }: TransactionTagsProps) {
   const [loading, setLoading] = useState(false);
   const [newTagName, setNewTagName] = useState("");
 
-  useEffect(() => {
-    loadTransactionTags();
-  }, [transactionId]);
-
-  async function loadTransactionTags() {
+  const loadTransactionTags = useCallback(async () => {
     try {
       const tags = await tagService.getForTransaction(transactionId);
       setTransactionTags(tags);
     } catch (err) {
       console.error("Failed to load transaction tags:", err);
     }
-  }
+  }, [transactionId]);
+
+  useEffect(() => {
+    loadTransactionTags();
+  }, [loadTransactionTags]);
 
   async function handleAddTag(tag: Tag | string) {
     setLoading(true);

@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
+import { getErrorMessage } from "../lib/errors";
 import { creditHealthService } from "../services/credit-health";
 import type { CreditHealth, CreditHealthSummary } from "../types/credit-health";
 
@@ -8,11 +9,7 @@ export function useCreditHealth(startDate?: string, endDate?: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadHealth();
-  }, [startDate, endDate]);
-
-  async function loadHealth() {
+  const loadHealth = useCallback(async () => {
     try {
       setLoading(true);
       const [healthData, summaryData] = await Promise.all([
@@ -22,12 +19,16 @@ export function useCreditHealth(startDate?: string, endDate?: string) {
       setHealth(healthData);
       setSummary(summaryData);
       setError(null);
-    } catch (err: any) {
-      setError(err.message || "Failed to load credit health");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load credit health"));
     } finally {
       setLoading(false);
     }
-  }
+  }, [endDate, startDate]);
+
+  useEffect(() => {
+    loadHealth();
+  }, [loadHealth]);
 
   return {
     health,

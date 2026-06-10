@@ -22,11 +22,11 @@ function TrendsPage() {
     );
   }
 
-  const currentMonth = monthlyTrends[0];
+  const currentMonth = monthlyTrends[0] ?? { month: "No transactions yet", income: 0, expenses: 0 };
   const previousMonth = monthlyTrends[1];
 
   const expenseChange = previousMonth
-    ? ((currentMonth.expenses - previousMonth.expenses) / previousMonth.expenses) * 100
+    ? ((currentMonth.expenses - previousMonth.expenses) / (previousMonth.expenses || 1)) * 100
     : 0;
 
   return (

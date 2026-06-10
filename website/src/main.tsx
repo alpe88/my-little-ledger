@@ -2,6 +2,7 @@ import ReactDOM from "react-dom/client";
 import { StrictMode } from "react";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { AppTheme } from "./theme/theme-provider";
+import { AuthProvider } from "./components/auth-provider";
 import { routeTree } from "./routeTree.gen";
 import "./index.css";
 
@@ -22,7 +23,9 @@ if (!rootElement.innerHTML) {
   ReactDOM.createRoot(rootElement).render(
     <StrictMode>
       <AppTheme>
-        <RouterProvider router={router} />
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
       </AppTheme>
     </StrictMode>
   );

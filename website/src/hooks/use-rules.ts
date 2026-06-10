@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getErrorMessage } from "../lib/errors";
 import { ruleService } from "../services/rules";
 import type { TransactionRule } from "../types/rule";
 
@@ -17,8 +18,8 @@ export function useRules() {
       const data = await ruleService.getAll();
       setRules(data);
       setError(null);
-    } catch (err: any) {
-      setError(err.message || "Failed to load rules");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load rules"));
     } finally {
       setLoading(false);
     }
@@ -34,8 +35,8 @@ export function useRules() {
       const newRule = await ruleService.create(rule);
       await loadRules(); // Reload to get category/source names
       return newRule;
-    } catch (err: any) {
-      setError(err.message || "Failed to create rule");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to create rule"));
       throw err;
     }
   }
@@ -48,8 +49,8 @@ export function useRules() {
       const updated = await ruleService.update(id, updates);
       await loadRules();
       return updated;
-    } catch (err: any) {
-      setError(err.message || "Failed to update rule");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to update rule"));
       throw err;
     }
   }
@@ -58,8 +59,8 @@ export function useRules() {
     try {
       await ruleService.delete(id);
       setRules((prev) => prev.filter((r) => r.id !== id));
-    } catch (err: any) {
-      setError(err.message || "Failed to delete rule");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to delete rule"));
       throw err;
     }
   }
@@ -69,8 +70,8 @@ export function useRules() {
   ): Promise<{ categorized: number; total: number }> {
     try {
       return await ruleService.applyRules(sourceId);
-    } catch (err: any) {
-      setError(err.message || "Failed to apply rules");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to apply rules"));
       throw err;
     }
   }

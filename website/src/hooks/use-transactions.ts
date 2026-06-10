@@ -86,6 +86,7 @@ export function useTransactions() {
     loading,
     error,
     refresh: loadTransactions,
+    refetch: loadTransactions,
     createTransaction,
     updateTransaction,
     deleteTransaction,

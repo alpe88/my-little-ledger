@@ -1,20 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type PropsWithChildren,
-} from "react";
-
-type ThemeMode = "light" | "dark" | "system";
-
-interface ThemeContextValue {
-  mode: ThemeMode;
-  setMode: (mode: ThemeMode) => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null);
+import { useEffect, useMemo, useState, type PropsWithChildren } from "react";
+import { ThemeContext, type ThemeMode } from "./theme-context";
 
 export function AppTheme({ children }: PropsWithChildren) {
   const [mode, setMode] = useState<ThemeMode>("system");
@@ -40,13 +25,5 @@ export function AppTheme({ children }: PropsWithChildren) {
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
-}
-
-export function useLedgerTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error("useLedgerTheme must be used within AppTheme");
-  }
-  return context;
 }
 

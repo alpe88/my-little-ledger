@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
+import { getErrorMessage } from "../lib/errors";
 import { useCategories } from "../hooks/use-categories";
 import { CategoryTreeItem } from "../components/category-tree-item";
 import { AddSubcategoryDialog } from "../components/add-subcategory-dialog";
@@ -118,8 +119,8 @@ function BudgetAllocation() {
       for (const [categoryId, amount] of Object.entries(budgetData)) {
         try {
           await updateCategory(categoryId, { allocated_amount: amount });
-        } catch (err: any) {
-          console.error(`Failed to set budget for ${categoryId}:`, err);
+        } catch (err) {
+          console.error(`Failed to set budget for ${categoryId}:`, getErrorMessage(err, "Unknown error"));
           throw err;
         }
       }

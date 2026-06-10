@@ -1,4 +1,4 @@
-import { useLedgerTheme } from "./theme-provider";
+import { useLedgerTheme } from "./use-ledger-theme";
 
 export default function ColorModeSelect() {
   const { mode, setMode } = useLedgerTheme();

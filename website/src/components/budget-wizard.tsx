@@ -26,7 +26,6 @@ export function BudgetWizard({
   open,
   onClose,
   onComplete,
-  existingCategories: _existingCategories,
 }: BudgetWizardProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [budgetData, setBudgetData] = useState<Record<string, number>>({});

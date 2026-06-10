@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { getErrorMessage } from "../lib/errors";
 import { useRules } from "../hooks/use-rules";
 import { useCategories } from "../hooks/use-categories";
 import { useSources } from "../hooks/use-sources";
@@ -44,8 +45,8 @@ function RulesPage() {
         source_id: "",
         priority: 0,
       });
-    } catch (err: any) {
-      setError(err.message || "Failed to create rule");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to create rule"));
     }
   }
 
@@ -58,8 +59,8 @@ function RulesPage() {
       setApplyResult(
         `Categorized ${result.categorized} of ${result.total} uncategorized transactions`
       );
-    } catch (err: any) {
-      setError(err.message || "Failed to apply rules");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to apply rules"));
     } finally {
       setApplying(false);
     }
@@ -69,8 +70,8 @@ function RulesPage() {
     if (confirm("Are you sure you want to delete this rule?")) {
       try {
         await deleteRule(id);
-      } catch (err: any) {
-        setError(err.message || "Failed to delete rule");
+      } catch (err) {
+        setError(getErrorMessage(err, "Failed to delete rule"));
       }
     }
   }

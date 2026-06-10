@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getErrorMessage } from "../lib/errors";
 import type { Transaction } from "../types/budget";
 import type { BudgetCategory } from "../types/budget";
 import type { CreateSplitRequest } from "../types/split";
@@ -105,8 +106,8 @@ export function SplitTransactionDialog({
 
       await onSave(splitRequests);
       handleClose();
-    } catch (err: any) {
-      setError(err.message || "Failed to save splits");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to save splits"));
     } finally {
       setSubmitting(false);
     }

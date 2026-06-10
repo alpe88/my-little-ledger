@@ -2,18 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTransactions } from "../hooks/use-transactions";
 import { useSources } from "../hooks/use-sources";
-import { useCategories } from "../hooks/use-categories";
 import { transactionService } from "../services/transactions";
-import type { Transaction, CSVPreview, ColumnMapping } from "../types/budget";
+import { getErrorMessage } from "../lib/errors";
+import type { CSVPreview, ColumnMapping } from "../types/budget";
+import type { Source } from "../types/source";
 
 export const Route = createFileRoute("/import")({
   component: ImportTransactions,
 });
 
 function ImportTransactions() {
-  const { importCSV, updateTransaction, deleteAllTransactions } = useTransactions();
+  const { importCSV, deleteAllTransactions } = useTransactions();
   const { sources, createSource } = useSources();
-  const { flatCategories } = useCategories();
 
   const [selectedSourceId, setSelectedSourceId] = useState<string>("");
   const [importing, setImporting] = useState(false);
@@ -46,25 +46,21 @@ function ImportTransactions() {
   const [reverseSign, setReverseSign] = useState<boolean>(false);
   const [saveMapping, setSaveMapping] = useState<boolean>(true);
   
-  // Categorization
-  const [importedTransactions, setImportedTransactions] = useState<Transaction[]>([]);
-  const [showCategorizeDialog, setShowCategorizeDialog] = useState(false);
-
   async function handleCreateSource() {
     if (!newSourceName) return;
     
     try {
       const newSource = await createSource({
         name: newSourceName,
-        type: newSourceType as any,
+        type: newSourceType as Source["type"],
         parser_name: null,
       });
       setSelectedSourceId(newSource.id);
       setShowNewSourceDialog(false);
       setNewSourceName("");
       setNewSourceType("credit_card");
-    } catch (err: any) {
-      setError(err.message || "Failed to create source");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to create source"));
     }
   }
 
@@ -107,19 +103,19 @@ function ImportTransactions() {
             setCreditColumn(mapping.credit_column || "");
             setDateFormat(mapping.date_format);
             setReverseSign(mapping.reverse_sign || false);
-          } catch (mappingErr) {
+          } catch {
             // No saved mapping, try to auto-detect
             autoDetectColumns(preview.headers);
           }
-        } catch (err: any) {
-          setError(err.message || "Failed to preview CSV");
+        } catch (err) {
+          setError(getErrorMessage(err, "Failed to preview CSV"));
         } finally {
           setLoadingPreview(false);
         }
       };
       reader.readAsText(file);
-    } catch (err: any) {
-      setError(err.message || "Failed to read file");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to read file"));
       setLoadingPreview(false);
     }
   }
@@ -203,8 +199,8 @@ function ImportTransactions() {
       setCsvText("");
       setCsvPreview(null);
       setSavedMapping(null);
-    } catch (err: any) {
-      setError(err.message || "Failed to import transactions");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to import transactions"));
     } finally {
       setImporting(false);
     }
@@ -226,8 +222,8 @@ function ImportTransactions() {
       const result = await deleteAllTransactions();
       setSuccess(result.message);
       setShowDeleteAllDialog(false);
-    } catch (err: any) {
-      setError(err.message || "Failed to delete transactions");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to delete transactions"));
     } finally {
       setDeleting(false);
     }

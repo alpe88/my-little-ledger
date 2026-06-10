@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
+import { getErrorMessage } from "../lib/errors";
 import { sourceService } from "../services/sources";
 import { useSources } from "../hooks/use-sources";
 import type { SourceBalance, NetWorth } from "../types/source";
@@ -35,8 +36,8 @@ function AccountsPage() {
       setBalances(balancesData);
       setNetWorth(netWorthData);
       setError(null);
-    } catch (err: any) {
-      setError(err.message || "Failed to load account data");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to load account data"));
     } finally {
       setLoading(false);
     }
@@ -59,8 +60,8 @@ function AccountsPage() {
       });
       setEditDialogOpen(false);
       loadData(); // Refresh data
-    } catch (err: any) {
-      setError(err.message || "Failed to update balance");
+    } catch (err) {
+      setError(getErrorMessage(err, "Failed to update balance"));
     }
   }
 
