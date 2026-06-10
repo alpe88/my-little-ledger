@@ -6,8 +6,13 @@ import { AuthProvider } from "./components/auth-provider";
 import { routeTree } from "./routeTree.gen";
 import "./index.css";
 
+const routerBasepath =
+  import.meta.env.BASE_URL === "/"
+    ? "/"
+    : import.meta.env.BASE_URL.replace(/\/$/, "");
+
 // Create a new router instance
-const router = createRouter({ routeTree });
+const router = createRouter({ routeTree, basepath: routerBasepath });
 
 // Register router for type safety
 declare module "@tanstack/react-router" {
